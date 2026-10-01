@@ -66,6 +66,7 @@ const photos = [
        Each cell is a <button> (opens the lightbox below), not just a
        decorative image — there's no separate link destination to visit. -->
   <div class="gallery__mobile container">
+    <p class="gallery__eyebrow u-upper-200">Über uns</p>
     <div class="gallery__grid">
       {photos.map((photo, index) => (
         <button type="button" class="gallery__grid-cell" data-gallery-lightbox-trigger data-index={index} aria-label={`${photo.alt} – groß anzeigen`}>
@@ -234,6 +235,11 @@ const photos = [
 
     .gallery__mobile {
       display: block;
+    }
+
+    .gallery__eyebrow {
+      color: var(--color-grey-500);
+      margin-bottom: var(--space-6);
     }
 
     .gallery__grid {
