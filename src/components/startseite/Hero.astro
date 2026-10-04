@@ -6,6 +6,8 @@ import { Image } from "astro:assets";
 import heroBg from "../../assets/startseite/hero_bg.jpg";
 import heroVideo from "../../assets/startseite/hero_video.webm";
 import glow from "../../assets/startseite/hero_decorative_glow.svg";
+import PauseIcon from "../icons/PauseIcon.astro";
+import PlayIcon from "../icons/PlayIcon.astro";
 ---
 
 <section class="hero">
@@ -50,6 +52,13 @@ import glow from "../../assets/startseite/hero_decorative_glow.svg";
       <span class="hero__since" data-since>est. 2006</span>
     </h1>
   </div>
+
+  <!-- Pause/play for the looping background video (WCAG 2.2.2). Removed by the
+       script below whenever the video itself is never shown. -->
+  <button class="hero__video-toggle" type="button" data-hero-video-toggle aria-label="Hintergrundvideo pausieren">
+    <PauseIcon class="hero__video-toggle-icon hero__video-toggle-icon--pause" />
+    <PlayIcon class="hero__video-toggle-icon hero__video-toggle-icon--play" />
+  </button>
 </section>
 
 <style>
@@ -102,6 +111,44 @@ import glow from "../../assets/startseite/hero_decorative_glow.svg";
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
+  }
+
+  /* 44px hit area around a 24px glyph. Bottom-right, level with the "est. 2006"
+     line; the right inset matches the hero's 64px content inset on desktop. */
+  .hero__video-toggle {
+    position: absolute;
+    z-index: 1;
+    right: var(--space-16);
+    bottom: var(--space-16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-grey-50);
+  }
+
+  /* :global() — the <svg>s are rendered by child components, so they don't
+     carry this component's scope attribute. */
+  .hero__video-toggle :global(.hero__video-toggle-icon--play) {
+    display: none;
+  }
+
+  /* aria-pressed isn't used — the label itself flips, and so does the glyph. */
+  .hero__video-toggle[data-state="paused"] :global(.hero__video-toggle-icon--pause) {
+    display: none;
+  }
+
+  .hero__video-toggle[data-state="paused"] :global(.hero__video-toggle-icon--play) {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .hero__video-toggle {
+      right: var(--space-2);
+      bottom: var(--space-4);
+    }
   }
 
   .hero__glow {
@@ -287,6 +334,15 @@ import glow from "../../assets/startseite/hero_decorative_glow.svg";
       text-align: center;
     }
   }
+
+  /* 320px reflow (WCAG 1.4.10): at the 3.5rem floor "Willkommen" is wider than
+     the 272px content box and gets clipped. Only affects screens narrower than
+     the 360px Android baseline — 390px (Figma mobile) is untouched. */
+  @media (max-width: 359px) {
+    .hero__heading {
+      font-size: 2.875rem;
+    }
+  }
 </style>
 
 <script>
@@ -300,10 +356,17 @@ import glow from "../../assets/startseite/hero_decorative_glow.svg";
   const isSlowConnection =
     connection && (connection.saveData || ["slow-2g", "2g"].includes(connection.effectiveType));
 
+  const videoToggle = document.querySelector<HTMLButtonElement>("[data-hero-video-toggle]");
+  // Set once the visitor pauses the video themselves: the scroll-visibility
+  // observer below must then never restart it behind their back.
+  let pausedByUser = false;
+
   if (heroVideo) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || isSlowConnection) {
       // Drop it from the DOM so the browser never fetches the video file.
       heroVideo.remove();
+      // Nothing is moving, so there is nothing to pause.
+      videoToggle?.remove();
     } else {
       const reveal = () => {
         heroVideo.classList.add("is-ready");
@@ -327,7 +390,7 @@ import glow from "../../assets/startseite/hero_decorative_glow.svg";
       const visibilityObserver = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            if (heroVideo.paused) heroVideo.play().catch(() => {});
+            if (heroVideo.paused && !pausedByUser) heroVideo.play().catch(() => {});
           } else {
             heroVideo.pause();
           }
@@ -335,7 +398,20 @@ import glow from "../../assets/startseite/hero_decorative_glow.svg";
         { threshold: 0 },
       );
       visibilityObserver.observe(heroVideo);
+
+      videoToggle?.addEventListener("click", () => {
+        pausedByUser = !heroVideo.paused;
+        if (pausedByUser) heroVideo.pause();
+        else heroVideo.play().catch(() => {});
+        videoToggle.dataset.state = pausedByUser ? "paused" : "playing";
+        videoToggle.setAttribute(
+          "aria-label",
+          pausedByUser ? "Hintergrundvideo abspielen" : "Hintergrundvideo pausieren",
+        );
+      });
     }
+  } else {
+    videoToggle?.remove();
   }
 </script>
 
