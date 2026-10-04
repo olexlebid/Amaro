@@ -19,6 +19,7 @@
 
 ## Quality
 - Semantic HTML, one `h1` per page, visible keyboard focus, alt text on images, `prefers-reduced-motion` respected.
+- WCAG 2.1 AA is a recommended quality bar (the project is not legally subject to BFSG): read `docs/accessibility.md` (checklist in §1) before writing a section. Anything that changes the visual design is the designer's call — ask, don't decide. Text contrast >= 4.5:1 via text tokens only, no hidden-but-focusable elements, every section has a real heading. Pause controls for moving content only where the designer has approved them (hero video has one).
 - `build` must finish without errors.
 
 ## Never
