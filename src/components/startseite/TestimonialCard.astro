@@ -6,13 +6,15 @@ import starIcon from "../../assets/icons/star.svg";
 interface Props {
   quote: string;
   author: string;
+  // Only set when the review is not German (WCAG 3.1.2).
+  lang?: string;
 }
 
-const { quote, author } = Astro.props;
+const { quote, author, lang } = Astro.props;
 ---
 
 <article class="testimonial-card">
-  <p class="testimonial-card__quote">{quote}</p>
+  <p class="testimonial-card__quote" lang={lang}>{quote}</p>
   <div class="testimonial-card__foot">
     <div class="testimonial-card__stars" aria-hidden="true">
       <img src={starIcon.src} alt="" /><img src={starIcon.src} alt="" /><img src={starIcon.src} alt="" /><img src={starIcon.src} alt="" /><img src={starIcon.src} alt="" />
@@ -68,7 +70,7 @@ const { quote, author } = Astro.props;
     font-family: var(--font-family-base);
     font-weight: var(--font-body-weight);
     font-size: var(--font-body-100-size);
-    color: var(--color-grey-500);
+    color: var(--color-text-muted-on-grey);
   }
 
   @media (max-width: 900px) {

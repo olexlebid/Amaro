@@ -92,11 +92,21 @@
     }
   }
 
+  // While the overlay covers the page, keep the (invisible) header and content
+  // out of the tab order and the accessibility tree — otherwise Tab lands on
+  // controls the visitor can't see (WCAG 2.4.3 / 2.4.7).
+  function setPageInert(inert: boolean) {
+    document.querySelectorAll<HTMLElement>("header, main, footer").forEach((el) => {
+      el.inert = inert;
+    });
+  }
+
   let revealed = false;
   function reveal() {
     if (revealed || !root) return;
     revealed = true;
     document.documentElement.classList.remove("has-preloader");
+    setPageInert(false);
     root.classList.add("preloader--hidden");
     root.addEventListener(
       "transitionend",
@@ -137,6 +147,7 @@
     // only the intro screen itself is once-per-session, not the page's
     // entrance animations.
     document.documentElement.classList.add("has-preloader");
+    setPageInert(true);
 
     if (root.hidden) {
       // Intro already played earlier this session — skip straight to

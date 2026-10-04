@@ -161,10 +161,14 @@ const partnerLogos = [
   .footer__address a {
     text-decoration: underline;
     text-underline-offset: 2px;
+    /* Same >= 24px tap-target trick as .footer__column a below. */
+    display: inline-block;
+    padding-block: 2px;
+    margin-block: -2px;
   }
 
   .footer__hours-label {
-    color: var(--color-grey-500) !important;
+    color: var(--color-text-muted) !important;
     font-weight: 500 !important;
   }
 
@@ -174,7 +178,7 @@ const partnerLogos = [
     font-size: 0.875rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-grey-400);
+    color: var(--color-text-muted);
     margin-bottom: var(--space-4);
   }
 
@@ -192,6 +196,11 @@ const partnerLogos = [
     font-weight: 600;
     font-size: 1rem;
     color: var(--color-grey-900);
+    /* Grows the tap target to >= 24px tall (WCAG 2.2 SC 2.5.8) without moving
+       anything: padding and the matching negative margin cancel out. */
+    display: inline-block;
+    padding-block: 2px;
+    margin-block: -2px;
   }
 
   .footer__column a:hover {
@@ -221,7 +230,7 @@ const partnerLogos = [
     font-size: 0.875rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-grey-400);
+    color: var(--color-text-muted);
   }
 
   .footer__partners {

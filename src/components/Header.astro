@@ -298,6 +298,11 @@ const uberUnsItems = [
   window.addEventListener("resize", updateCollapsedWidth);
   document.fonts?.ready?.then(updateCollapsedWidth);
 
+  // Mobile hamburger toggle elements (declared up here: the Esc handler below uses them).
+  const mobileToggle = document.querySelector<HTMLButtonElement>("[data-mobile-toggle]");
+  const mobilePanel = document.querySelector<HTMLElement>("[data-mobile-panel]");
+  const mobileScrim = document.querySelector<HTMLElement>("[data-mobile-scrim]");
+
   const triggers = document.querySelectorAll<HTMLButtonElement>("[data-dropdown-trigger]");
   const panels = document.querySelectorAll<HTMLElement>("[data-dropdown-panel]");
 
@@ -319,21 +324,28 @@ const uberUnsItems = [
     });
   });
 
+  // Esc closes whatever is open and hands focus back to the control that
+  // opened it, so keyboard users don't lose their place (WCAG 2.4.3).
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeAllDropdowns();
+    if (event.key !== "Escape") return;
+    const openTrigger = document.querySelector<HTMLButtonElement>('[data-dropdown-trigger][aria-expanded="true"]');
+    if (openTrigger) {
+      closeAllDropdowns();
+      openTrigger.focus();
+    }
+    if (mobileToggle?.getAttribute("aria-expanded") === "true") {
+      closeMobileMenu();
+      mobileToggle.focus();
+    }
   });
 
   document.addEventListener("click", (event) => {
     if (!header?.contains(event.target as Node)) closeAllDropdowns();
   });
 
-  // Mobile hamburger toggle
-  const mobileToggle = document.querySelector<HTMLButtonElement>("[data-mobile-toggle]");
-  const mobilePanel = document.querySelector<HTMLElement>("[data-mobile-panel]");
-  const mobileScrim = document.querySelector<HTMLElement>("[data-mobile-scrim]");
-
   function closeMobileMenu() {
     mobileToggle?.setAttribute("aria-expanded", "false");
+    mobileToggle?.setAttribute("aria-label", "Menü öffnen");
     if (mobilePanel) mobilePanel.hidden = true;
     if (mobileScrim) mobileScrim.hidden = true;
     document.documentElement.classList.remove("has-mobile-menu");
@@ -346,6 +358,7 @@ const uberUnsItems = [
       return;
     }
     mobileToggle.setAttribute("aria-expanded", "true");
+    mobileToggle.setAttribute("aria-label", "Menü schließen");
     if (mobilePanel) mobilePanel.hidden = false;
     if (mobileScrim) mobileScrim.hidden = false;
     // Block the page behind from scrolling while the panel is open — the
@@ -668,7 +681,7 @@ const uberUnsItems = [
     font-size: var(--font-upper-100-size);
     letter-spacing: var(--font-upper-100-tracking);
     text-transform: uppercase;
-    color: var(--color-grey-500);
+    color: var(--color-text-muted);
   }
 
   /* Tanzkurse grid — two independent column stacks, not a row-major grid
@@ -795,7 +808,7 @@ const uberUnsItems = [
     font-size: 0.875rem;
     line-height: 1.5em;
     letter-spacing: 0.01em;
-    color: var(--color-grey-600);
+    color: var(--color-text-muted-on-grey);
   }
 
   .tanzkurse-card__tags {

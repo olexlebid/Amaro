@@ -57,7 +57,7 @@ const Tag = href ? "a" : "button";
       )}
     </span>
   )}
-  <span class="button__label"><slot /></span>
+  <span class="button__label"><slot />{target === "_blank" && <span class="u-visually-hidden"> (öffnet in neuem Tab)</span>}</span>
   {icon === "right" && (
     <span class="button__icon-wrap">
       {CustomIcon ? (

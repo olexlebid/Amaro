@@ -37,6 +37,8 @@ const rowTwo = [
   {
     quote: "Three years ago, we decided to enroll our daughter in dance classes here, and it has proven to be absolutely the right decision. The school has a professional …",
     author: "Yi Wan, Hochzeitstanz",
+    // Review text is in English — announced with the right voice (WCAG 3.1.2).
+    lang: "en",
   },
   {
     quote: "Die Tanzschule Amaro war für uns bei der Vorbereitung auf unseren Hochzeitstanz ein absoluter Glückstreffer. Wir sind beides Anfänger, aber Martin war für uns der perfekte Tanzlehrer, da er …",
@@ -74,18 +76,31 @@ const allTestimonials = [...rowOne, ...rowTwo];
     {[rowOne, rowTwo].map((row, i) => (
       <div class="testimonials__row" style={i === 1 ? "--direction: reverse" : ""}>
         <div class="testimonials__track">
-          {[...row, ...row].map((item) => (
-            <TestimonialCard quote={item.quote} author={item.author} />
+          {row.map((item) => (
+            <TestimonialCard quote={item.quote} author={item.author} lang={item.lang} />
           ))}
+          <!-- Second copy only exists for the seamless marquee loop: hidden from
+               screen readers and the tab order so each review is read once. -->
+          <div class="testimonials__clone" aria-hidden="true" inert>
+            {row.map((item) => (
+              <TestimonialCard quote={item.quote} author={item.author} lang={item.lang} />
+            ))}
+          </div>
         </div>
       </div>
     ))}
   </div>
 
   <div class="testimonials__mobile">
-    <div class="testimonials__mobile-track" data-testimonials-mobile-track>
+    <div
+      class="testimonials__mobile-track"
+      data-testimonials-mobile-track
+      tabindex="0"
+      role="region"
+      aria-label="Kundenbewertungen"
+    >
       {allTestimonials.map((item) => (
-        <TestimonialCard quote={item.quote} author={item.author} />
+        <TestimonialCard quote={item.quote} author={item.author} lang={item.lang} />
       ))}
     </div>
     <div class="container testimonials__mobile-progress-wrap">
@@ -168,6 +183,11 @@ const allTestimonials = [...rowOne, ...rowTwo];
     mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
   }
 
+  /* Wrapper adds no box of its own, so the flex track lays the copies out as before. */
+  .testimonials__clone {
+    display: contents;
+  }
+
   .testimonials__track {
     display: flex;
     gap: var(--space-4);
@@ -197,6 +217,11 @@ const allTestimonials = [...rowOne, ...rowTwo];
   }
 
   @media (prefers-reduced-motion: reduce) {
+    /* No marquee loop, so the duplicate copy has no purpose. */
+    .testimonials__clone {
+      display: none;
+    }
+
     .testimonials__track {
       animation: none;
       flex-wrap: wrap;

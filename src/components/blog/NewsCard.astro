@@ -23,7 +23,7 @@ const formattedDate = date.toLocaleDateString("de-DE", { day: "2-digit", month: 
 ---
 
 <article class="news-card" data-news-card data-category={category}>
-  <a class="news-card__media" href={href} aria-label={title}>
+  <a class="news-card__media" href={href} tabindex="-1" aria-hidden="true">
     <Picture src={cover} alt={coverAlt} width={416} height={280} densities={[1, 2]} formats={["avif", "webp"]} fallbackFormat="webp" />
     {featured && <span class="news-card__badge">Empfohlen</span>}
   </a>
@@ -119,6 +119,6 @@ const formattedDate = date.toLocaleDateString("de-DE", { day: "2-digit", month: 
     gap: var(--space-2);
     font-family: var(--font-family-base);
     font-size: var(--font-body-100-size);
-    color: var(--color-grey-500);
+    color: var(--color-text-muted);
   }
 </style>
