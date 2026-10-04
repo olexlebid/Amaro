@@ -31,13 +31,22 @@ const slides = courses
 <section class="programs section">
   <div class="programs__pin" data-programs-pin>
     <div class="programs__viewport" data-programs-viewport>
+      <!-- First in the DOM so the section's <h2> precedes the course <h3>s in the
+           heading outline (WCAG 1.3.1); it's absolutely positioned on desktop and
+           `order: -1` on mobile, so visually nothing moves. Desktop:  a faint 4%-opacity background watermark (decorative only
+           in that role, but still real text, not aria-hidden). Mobile: the
+           same element becomes the section's actual visible heading (see
+           the mobile styles below) — an <h2> either way, per client's SEO
+           request, rather than switching tags per breakpoint. -->
+      <h2 class="programs__word" data-programs-word>Tanzangebot</h2>
+
       <div class="programs__track" data-programs-track>
         {slides.map((slide) => (
           <article class="program-slide" data-programs-slide>
             <a class="program-slide__media" data-programs-media href={slide.href} aria-label={`Mehr zu ${slide.heading}`}>
               <Picture src={slide.image} alt={slide.alt} width={520} height={420} densities={[1, 2]} formats={["avif", "webp"]} fallbackFormat="webp" />
             </a>
-            <h2 class="program-slide__heading" data-programs-heading>{slide.heading}</h2>
+            <h3 class="program-slide__heading" data-programs-heading>{slide.heading}</h3>
             <div class="program-slide__details">
               <ul class="program-slide__tags">
                 {slide.ageTags.map((tag) => (
@@ -45,18 +54,11 @@ const slides = courses
                 ))}
               </ul>
               <p class="program-slide__description">{slide.description}</p>
-              <Button class="program-slide__cta" variant="primary" icon="right" href={slide.href}>Drin</Button>
+              <Button class="program-slide__cta" variant="primary" icon="right" href={slide.href}>Drin<span class="u-visually-hidden"> – {slide.heading}</span></Button>
             </div>
           </article>
         ))}
       </div>
-
-      <!-- Desktop: a faint 4%-opacity background watermark (decorative only
-           in that role, but still real text, not aria-hidden). Mobile: the
-           same element becomes the section's actual visible heading (see
-           the mobile styles below) — an <h2> either way, per client's SEO
-           request, rather than switching tags per breakpoint. -->
-      <h2 class="programs__word" data-programs-word>Tanzangebot</h2>
 
       {slides.length > 1 && (
         <div class="container programs__controls">
@@ -350,7 +352,30 @@ const slides = courses
           0,
         );
 
+        // Keyboard access (WCAG 2.4.3 / 2.4.7): tabbing onto a link inside an
+        // off-screen slide must bring that slide into view. The track only
+        // moves with the page scroll position here, so scroll the page to
+        // the point where that slide is centred (same maths as `render`).
+        // Mouse clicks are ignored (`:focus-visible`) so they don't jump.
+        const scrollInstance = tl.scrollTrigger!;
+        const onFocusIn = (event: FocusEvent) => {
+          const target = event.target as HTMLElement;
+          if (!target.matches(":focus-visible") || totalTravel <= 0) return;
+          const index = Array.from(slideEls).findIndex((slide) => slide.contains(target));
+          if (index < 0) return;
+          const progress = Math.min(
+            1,
+            Math.max(0, (slideEls[index].offsetLeft - centerOffset + startShift) / totalTravel),
+          );
+          window.scrollTo({
+            top: scrollInstance.start + progress * (scrollInstance.end - scrollInstance.start),
+            behavior: "instant",
+          });
+        };
+        track.addEventListener("focusin", onFocusIn);
+
         return () => {
+          track.removeEventListener("focusin", onFocusIn);
           resetHeadings();
           if (wordEl) wordEl.style.transform = "";
         };
@@ -439,6 +464,10 @@ const slides = courses
   .programs__viewport {
     position: relative; /* anchor for .programs__word below */
     overflow: hidden;
+    /* `clip` (unlike `hidden`) can't be scrolled by keyboard focus or
+       scrollIntoView, which pushed the transform-driven track out of sync
+       (WCAG 2.4.3). `hidden` stays as the fallback for old browsers. */
+    overflow: clip;
   }
 
   /* Background watermark word, same treatment as Footer.astro's own
@@ -465,7 +494,9 @@ const slides = courses
     opacity: 0.04;
     white-space: nowrap;
     pointer-events: none;
-    z-index: 1;
+    /* Was later in the DOM than the slide headings (also z-index 1) and so
+       painted above them; now earlier, so it needs 2 to keep that order. */
+    z-index: 2;
   }
 
   .programs__track {
@@ -662,7 +693,7 @@ const slides = courses
     font-weight: var(--font-body-weight);
     font-size: var(--font-body-200-size);
     line-height: var(--font-body-200-line);
-    color: var(--color-grey-600);
+    color: var(--color-text-muted-on-grey);
   }
 
   .programs__controls {
@@ -810,7 +841,7 @@ const slides = courses
       line-height: var(--font-upper-line);
       letter-spacing: var(--font-upper-200-tracking);
       text-transform: uppercase;
-      color: var(--color-grey-500);
+      color: var(--color-text-muted);
       opacity: 1;
       white-space: normal;
       pointer-events: auto;
