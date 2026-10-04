@@ -42,6 +42,16 @@
   --color-orange-500: #f5c133;
   --color-orange-600: #e9ae0c;
 
+  /*
+   * Semantic text/focus tokens — WCAG 1.4.3 / 1.4.11, see docs/accessibility.md §2.1.
+   * Never use grey-400/500 (or green-500) as a text color — they fail 4.5:1.
+   */
+  --color-text: var(--color-grey-900);
+  --color-text-muted: var(--color-grey-600);         /* 4.83:1 on grey-100, 4.96:1 on white */
+  --color-text-muted-on-grey: var(--color-grey-700); /* 6.84:1 on grey-200 surfaces (cards, hover) */
+  --color-focus: var(--color-green-600);             /* 4.58:1 on grey-100 */
+  --color-focus-on-dark: var(--color-grey-50);       /* header pill, photo/video overlays */
+
   /* --- Typography: font family --- */
   --font-family-base: "Rethink Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 

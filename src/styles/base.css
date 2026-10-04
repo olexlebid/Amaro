@@ -52,6 +52,50 @@ button {
   cursor: pointer;
 }
 
+/* One visible keyboard focus style for everything interactive (WCAG 2.4.7 / 1.4.11).
+   Components must not set `outline: none` without a replacement. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Dark surfaces: the floating header pill (not its light dropdown/mobile panels),
+   the hero video overlay, the lightbox. */
+.header__logo:focus-visible,
+.header__links .header__link:focus-visible,
+.header__cta :focus-visible,
+.header__burger:focus-visible,
+.hero :focus-visible,
+.gallery-lightbox :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* Skip link — first focusable element on every page (WCAG 2.4.1). Invisible
+   until it receives keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 200;
+  padding: var(--space-3) var(--space-5);
+  border-radius: 24px;
+  /* Light pill with a dark label: readable over both the dark hero video and
+     light pages (the green focus ring still applies on top). */
+  background: var(--color-grey-50);
+  color: var(--color-grey-900);
+  box-shadow: 0 2px 12px var(--color-grey-20p);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* <main> is focus target of the skip link only — no ring on programmatic focus. */
+main:focus {
+  outline: none;
+}
+
 /* Shared section/container rhythm — see CLAUDE.md §7 markup convention.
    Default top/bottom padding is 76px each, so two same-background sections
    read as 152px apart. A section that borders a full-bleed section with no

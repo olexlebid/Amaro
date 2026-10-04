@@ -25,45 +25,43 @@ const pageDescription = entry.data.metaDescription || entry.data.excerpt;
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription}>
-  <main>
-    <article class="article section">
-      <div class="container article__header">
-        <p class="article__category u-upper-100">{entry.data.category}</p>
-        <h1 class="article__title">{entry.data.title}</h1>
-        <p class="article__meta">
-          <time datetime={entry.data.date.toISOString()}>{formattedDate}</time>
-          <span aria-hidden="true">·</span>
-          <span>{readingMinutes} Min. Lesezeit</span>
-          {entry.data.author && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>Von {entry.data.author}</span>
-            </>
-          )}
-        </p>
-      </div>
+  <article class="article section">
+    <div class="container article__header">
+      <p class="article__category u-upper-100">{entry.data.category}</p>
+      <h1 class="article__title">{entry.data.title}</h1>
+      <p class="article__meta">
+        <time datetime={entry.data.date.toISOString()}>{formattedDate}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes} Min. Lesezeit</span>
+        {entry.data.author && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>Von {entry.data.author}</span>
+          </>
+        )}
+      </p>
+    </div>
 
-      <div class="container article__cover">
-        <Picture
-          src={entry.data.cover}
-          alt={entry.data.coverAlt}
-          width={1200}
-          height={640}
-          densities={[1, 2]}
-          formats={["avif", "webp"]}
-          fallbackFormat="webp"
-        />
-      </div>
+    <div class="container article__cover">
+      <Picture
+        src={entry.data.cover}
+        alt={entry.data.coverAlt}
+        width={1200}
+        height={640}
+        densities={[1, 2]}
+        formats={["avif", "webp"]}
+        fallbackFormat="webp"
+      />
+    </div>
 
-      <div class="container article__body">
-        <Content />
-      </div>
+    <div class="container article__body">
+      <Content />
+    </div>
 
-      <div class="container article__cta">
-        <Button variant="primary" icon="right" href="#">Kostenlose Probestunde sichern</Button>
-      </div>
-    </article>
-  </main>
+    <div class="container article__cta">
+      <Button variant="primary" icon="right" href="#">Kostenlose Probestunde sichern</Button>
+    </div>
+  </article>
 </BaseLayout>
 
 <style>
@@ -92,7 +90,7 @@ const pageDescription = entry.data.metaDescription || entry.data.excerpt;
     gap: var(--space-2);
     font-family: var(--font-family-base);
     font-size: var(--font-body-100-size);
-    color: var(--color-grey-500);
+    color: var(--color-text-muted);
   }
 
   .article__cover {

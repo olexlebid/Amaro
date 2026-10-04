@@ -32,48 +32,50 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
   title="Blog — Tanzschule Amaro"
   description="Neuigkeiten, Erfolge und Tipps rund um Tanzschule Amaro in Hannover-Badenstedt."
 >
-  <main>
-    <section class="blog-hero section">
-      <div class="container blog-hero__inner">
-        <p class="blog-hero__eyebrow u-upper-200">Blog</p>
-        <h1 class="blog-hero__heading">Neuigkeiten von Tanzschule Amaro</h1>
-      </div>
-    </section>
+  <section class="blog-hero section">
+    <div class="container blog-hero__inner">
+      <p class="blog-hero__eyebrow u-upper-200">Blog</p>
+      <h1 class="blog-hero__heading">Neuigkeiten von Tanzschule Amaro</h1>
+    </div>
+  </section>
 
-    <section class="blog-list section">
-      <div class="container">
-        {categories.length > 2 && (
-          <div class="blog-list__filter" data-blog-filter role="group" aria-label="Nach Kategorie filtern">
-            {categories.map((category, index) => (
-              <button type="button" class="blog-list__filter-btn" data-filter-btn data-filter-value={category} aria-pressed={index === 0}>
-                {category}
-              </button>
-            ))}
-          </div>
-        )}
+  <section class="blog-list section">
+    <div class="container">
+      <!-- Keeps the outline h1 > h2 > h3 (card titles) without a visible heading. -->
+      <h2 class="u-visually-hidden">Alle Beiträge</h2>
+      {categories.length > 2 && (
+        <div class="blog-list__filter" data-blog-filter role="group" aria-label="Nach Kategorie filtern">
+          {categories.map((category, index) => (
+            <button type="button" class="blog-list__filter-btn" data-filter-btn data-filter-value={category} aria-pressed={index === 0}>
+              {category}
+            </button>
+          ))}
+        </div>
+      )}
 
-        {articles.length > 0 ? (
-          <div class="blog-list__grid">
-            {articles.map((article) => (
-              <NewsCard
-                href={`/blog/${article.slug}`}
-                title={article.title}
-                category={article.category}
-                date={article.date}
-                excerpt={article.excerpt}
-                cover={article.cover}
-                coverAlt={article.coverAlt}
-                readingMinutes={article.readingMinutes}
-                featured={article.featured}
-              />
-            ))}
-          </div>
-        ) : (
-          <p class="blog-list__empty">Bald findest du hier unsere ersten Beiträge.</p>
-        )}
-      </div>
-    </section>
-  </main>
+      <p class="u-visually-hidden" role="status" data-blog-status></p>
+
+      {articles.length > 0 ? (
+        <div class="blog-list__grid">
+          {articles.map((article) => (
+            <NewsCard
+              href={`/blog/${article.slug}`}
+              title={article.title}
+              category={article.category}
+              date={article.date}
+              excerpt={article.excerpt}
+              cover={article.cover}
+              coverAlt={article.coverAlt}
+              readingMinutes={article.readingMinutes}
+              featured={article.featured}
+            />
+          ))}
+        </div>
+      ) : (
+        <p class="blog-list__empty">Bald findest du hier unsere ersten Beiträge.</p>
+      )}
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
@@ -81,15 +83,20 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
   // per-category static pages/query params.
   const filterButtons = document.querySelectorAll<HTMLButtonElement>("[data-filter-btn]");
   const cards = document.querySelectorAll<HTMLElement>("[data-news-card]");
+  // Live region: tells screen reader users how many posts the filter left (WCAG 4.1.3).
+  const status = document.querySelector<HTMLElement>("[data-blog-status]");
 
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       const value = button.dataset.filterValue;
       filterButtons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn === button)));
+      let visible = 0;
       cards.forEach((card) => {
         const show = value === "Alle" || card.dataset.category === value;
         card.style.display = show ? "" : "none";
+        if (show) visible += 1;
       });
+      if (status) status.textContent = visible === 1 ? "1 Beitrag angezeigt" : `${visible} Beiträge angezeigt`;
     });
   });
 </script>
@@ -102,7 +109,7 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
   }
 
   .blog-hero__eyebrow {
-    color: var(--color-grey-500);
+    color: var(--color-text-muted);
   }
 
   .blog-hero__heading {
@@ -148,7 +155,7 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
   }
 
   .blog-list__empty {
-    color: var(--color-grey-500);
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 900px) {
