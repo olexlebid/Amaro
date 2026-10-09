@@ -1,0 +1,164 @@
+---
+// Kindertanz & Hip-Hop — hero. Full-bleed photo under a dark overlay, with the
+// eyebrow + H1 above a hairline divider and a short intro + jump link below it.
+// The floating <Header> sits on top of this section (same as the Startseite hero).
+//
+// Layout values below were measured from the approved screenshot (1440x780
+// frame); no Figma node link for this page yet — verify once it is supplied.
+import { Image } from "astro:assets";
+import Button from "../Button.astro";
+import heroBg from "../../assets/kindertanz/hero_bg.jpg";
+---
+
+<section class="kindertanz-hero">
+  <div class="kindertanz-hero__media">
+    <Image
+      src={heroBg}
+      alt=""
+      role="presentation"
+      widths={[640, 1024]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="kindertanz-hero__overlay"></div>
+  </div>
+
+  <div class="container kindertanz-hero__content">
+    <div class="kindertanz-hero__top">
+      <p class="kindertanz-hero__eyebrow">Kindertanz &amp; Hip-Hop</p>
+      <h1 class="kindertanz-hero__heading">Wo alles mit fünf, sechs, sieben, acht anfängt.</h1>
+    </div>
+
+    <div class="kindertanz-hero__bottom">
+      <p class="kindertanz-hero__text">
+        Von der ersten Stunde mit vier Jahren bis zur Crew, die norddeutscher Meister geworden ist. Sechs Gruppen, ein
+        Saal, eine kostenlose Probestunde.
+      </p>
+      <!-- TODO: #gruppen is the anchor of the course-cards section (next section). -->
+      <Button class="kindertanz-hero__cta" variant="tertiary" icon="right" href="#gruppen">Alle Gruppen ansehen</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kindertanz-hero {
+    position: relative;
+    /* Fills the viewport on desktop, same as the Startseite hero: Figma's 780px
+       tall frame (1440 wide) is a proportion reference, not a fixed pixel target
+       — the heading and the gap above the divider scale off this same 100vh. */
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .kindertanz-hero__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .kindertanz-hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .kindertanz-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .kindertanz-hero__content {
+    position: relative;
+    /* Single in-flow child of the hero's flex row: stretch it to the full row
+       (see Startseite Hero.astro for why), then re-center a 1440px box so the
+       measured 108px inset holds on wider screens too. */
+    width: 100%;
+    max-width: 1440px;
+    padding-inline: clamp(1.5rem, 7.5vw, 6.75rem); /* 108px at 1440 */
+    padding-bottom: 3.5rem; /* 56px */
+    color: var(--color-grey-100);
+  }
+
+  .kindertanz-hero__top {
+    /* Gap between the heading and the divider: 134px of the 780px frame. */
+    margin-bottom: clamp(var(--space-10), 17.2vh, 10rem);
+  }
+
+  .kindertanz-hero__eyebrow {
+    margin-bottom: var(--space-6);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-body-200-size);
+    line-height: var(--font-body-200-line);
+    letter-spacing: 0.04em;
+    color: var(--color-green-300);
+  }
+
+  .kindertanz-hero__heading {
+    font-family: var(--font-family-base);
+    font-weight: var(--font-title-weight);
+    /* 90px in the 1440x780 frame = 11.54vh = 6.25vw. Taking the smaller of the
+       two keeps the two-line break ("…sechs," / "sieben, acht anfängt.") on
+       any desktop shape, wide-and-short windows included. */
+    font-size: clamp(2.5rem, min(11.54vh, 6.25vw), 7.5rem);
+    line-height: 0.95em;
+  }
+
+  .kindertanz-hero__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: 1px solid color-mix(in srgb, var(--color-grey-50) 30%, transparent);
+  }
+
+  .kindertanz-hero__text {
+    max-width: 24.5rem; /* ~392px — wraps to three lines at 16px */
+    font-size: var(--font-body-200-size);
+    line-height: var(--font-body-200-line);
+  }
+
+  /* Tertiary is a dark-on-light link by default; flip it for the photo. */
+  .kindertanz-hero :global(.kindertanz-hero__cta) {
+    flex-shrink: 0;
+    color: var(--color-grey-50);
+    border-bottom-color: var(--color-grey-50);
+  }
+
+  /* Button's own focus ring is green-600 (light surfaces); on the dark photo
+     use the on-dark token, as the Startseite hero does. */
+  .kindertanz-hero :global(.kindertanz-hero__cta:focus-visible) {
+    outline-color: var(--color-focus-on-dark);
+  }
+
+  @media (max-width: 640px) {
+    .kindertanz-hero {
+      height: auto;
+      min-height: 100svh;
+    }
+
+    .kindertanz-hero__content {
+      padding-top: calc(var(--space-20) + var(--space-10)); /* clears the floating header */
+      padding-bottom: var(--space-10);
+    }
+
+    .kindertanz-hero__top {
+      margin-bottom: var(--space-10);
+    }
+
+    .kindertanz-hero__heading {
+      font-size: clamp(2.5rem, 12vw, 3.5rem);
+    }
+
+    .kindertanz-hero__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-6);
+    }
+  }
+</style>
