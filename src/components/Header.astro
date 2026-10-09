@@ -5,9 +5,10 @@
 // hamburger panel. Figma node refs: navbar unscrolled 579:300, navbar
 // scrolled 579:326.
 //
-// NOTE: every internal href below is a placeholder ("#") — the target pages
-// (Tanzangebot sub-pages, Stundenplan, Aktuelles, Kontakt, Über uns pages,
-// Nimbus login...) don't exist yet. Swap these once each page is built.
+// NOTE: internal hrefs that are still a placeholder ("#") point to pages that
+// don't exist yet (other Tanzangebot sub-pages, Stundenplan, Kontakt, Über uns
+// pages, Nimbus login...). Swap each one once its page is built — Tanzkurse
+// items carry their `href` in the data arrays below.
 //
 // Copy, icon assignments and the two-column split below all come straight
 // from Figma node 564:4982 (dropdown copy/type) and 516:430 (icon glyphs) —
@@ -24,6 +25,7 @@ import DropdownIcon from "./icons/DropdownIcon.astro";
 const tanzkurseCol1 = [
   {
     title: "Kindertanz & Hip-Hop",
+    href: "/kindertanz-hip-hop",
     description:
       "Von den ersten Tanzschritten mit 3 Jahren bis zur eigenen Streetdance-Crew: für jedes Alter der passende Rhythmus.",
     tags: ["Mini Kids (3+)", "Kids (6+)", "Junioren (12+)", "Adults (16+)", "Classic"],
@@ -31,6 +33,7 @@ const tanzkurseCol1 = [
   },
   {
     title: "Masterclass",
+    href: "#",
     description: "Intensivtraining mit Gasttrainern, für alle mit Turnierambitionen.",
     tags: ["WhazzUp", "SunnyStars", "Soldier", "The Icons", "Drilla"],
     icon: "award",
@@ -40,16 +43,19 @@ const tanzkurseCol1 = [
 const tanzkurseCol2 = [
   {
     title: "Hochzeitstanz",
+    href: "#",
     description: "Eure erste gemeinsame Choreografie, in wenigen Wochen einstudiert, ganz ohne Lampenfieber.",
     icon: "heart",
   },
   {
     title: "Schülerkurse",
+    href: "#",
     description: "Grundkurs, Bronzeball und der erste Tanz vor dem Abiball.",
     icon: "book",
   },
   {
     title: "Gesellschaftstanz",
+    href: "#",
     description: "Standard, Latein und ein fester Abend nur für euch beide in der Woche.",
     icon: "users",
   },
@@ -123,7 +129,7 @@ const uberUnsItems = [
           <div class="tanzkurse-grid">
             <div class="tanzkurse-col">
               {tanzkurseCol1.map((item) => (
-                <a class="tanzkurse-card" href="#">
+                <a class="tanzkurse-card" href={item.href}>
                   <div class="tanzkurse-card__head">
                     <span class="tanzkurse-card__badge" aria-hidden="true"><DropdownIcon name={item.icon} /></span>
                     <span class="tanzkurse-card__title">{item.title}</span>
@@ -147,7 +153,7 @@ const uberUnsItems = [
             </div>
             <div class="tanzkurse-col tanzkurse-col--fill">
               {tanzkurseCol2.map((item) => (
-                <a class="tanzkurse-card" href="#">
+                <a class="tanzkurse-card" href={item.href}>
                   <div class="tanzkurse-card__head">
                     <span class="tanzkurse-card__badge" aria-hidden="true"><DropdownIcon name={item.icon} /></span>
                     <span class="tanzkurse-card__title">{item.title}</span>
@@ -216,7 +222,7 @@ const uberUnsItems = [
             </summary>
             <ul>
               {[...tanzkurseCol1, ...tanzkurseCol2].map((item) => (
-                <li><a href="#">{item.title}</a></li>
+                <li><a href={item.href}>{item.title}</a></li>
               ))}
             </ul>
           </details>

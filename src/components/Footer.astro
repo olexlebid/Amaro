@@ -18,7 +18,13 @@ const columns = [
   },
   {
     heading: "Kurse:",
-    links: ["Kindertanz & Hip-Hop", "Masterclass", "Hochzeitstanz", "Gesellschaftstanz", "Schülerkurse"],
+    links: [
+      { label: "Kindertanz & Hip-Hop", href: "/kindertanz-hip-hop" },
+      "Masterclass",
+      "Hochzeitstanz",
+      "Gesellschaftstanz",
+      "Schülerkurse",
+    ],
   },
   {
     heading: "Rechtliches:",
@@ -62,9 +68,11 @@ const partnerLogos = [
         <nav class="footer__column" aria-label={column.heading.replace(":", "")}>
           <p class="footer__column-heading">{column.heading}</p>
           <ul>
-            {column.links.map((label) => (
-              <li><a href="#">{label}</a></li>
-            ))}
+            {column.links.map((link) => {
+              // Plain strings are placeholders ("#") for pages that don't exist yet.
+              const { label, href } = typeof link === "string" ? { label: link, href: "#" } : link;
+              return <li><a href={href}>{label}</a></li>;
+            })}
           </ul>
         </nav>
       ))}
