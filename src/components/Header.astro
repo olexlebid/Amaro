@@ -19,6 +19,13 @@ import Button from "./Button.astro";
 import ArrowIcon from "./icons/ArrowIcon.astro";
 import DropdownIcon from "./icons/DropdownIcon.astro";
 
+interface Props {
+  // Page surface under the header — see BaseLayout `headerSurface`.
+  surface?: "dark" | "light";
+}
+
+const { surface = "dark" } = Astro.props;
+
 // Two independent column stacks (not a strict row-major grid) — matches
 // Figma, where col 1 holds the two tall cards (with tag chips) and col 2
 // holds three shorter ones, stacked with no shared row heights between columns.
@@ -71,7 +78,7 @@ const uberUnsItems = [
 ] as const;
 ---
 
-<header class="header" data-header>
+<header class:list={["header", surface === "light" && "header--on-light"]} data-header>
   <!-- Mobile-only dimmed backdrop behind the open menu panel — painted
        before .header__container so it stacks underneath it. -->
   <div class="header__scrim" data-mobile-scrim hidden></div>
@@ -79,7 +86,10 @@ const uberUnsItems = [
   <div class="header__container container">
     <nav class="header__navbar" data-navbar aria-label="Hauptnavigation">
       <a class="header__logo" href="/" aria-label="Tanzschule Amaro — Startseite">
-        <img class="header__logo-img" src="/logo/amaro-logo-white.svg" alt="" width="86" height="40" />
+        <img class="header__logo-img header__logo-img--white" src="/logo/amaro-logo-white.svg" alt="" width="86" height="40" />
+        {surface === "light" && (
+          <img class="header__logo-img header__logo-img--dark" src="/logo/amaro-logo-dark.svg" alt="" width="86" height="40" />
+        )}
       </a>
 
       <ul class="header__links">
@@ -602,6 +612,60 @@ const uberUnsItems = [
        whole button rather than switching to an rgba fill. */
     .header__cta-button:hover {
       opacity: 0.9;
+    }
+  }
+
+  /* --- Light-surface variant (pages without a dark hero, e.g. the blog) ---
+     Only the *unscrolled* navbar changes: it sits transparent on the cream
+     page, so text/logo/buttons go dark (reference: blog header mockup). Once
+     scrolled, the dark pill takes over and the default light-on-dark styles
+     above apply again. */
+  .header__logo-img--dark {
+    display: none;
+  }
+
+  .header--on-light:not(.header--scrolled) {
+    --header-text: var(--color-grey-900);
+  }
+
+  .header--on-light:not(.header--scrolled) .header__logo-img--white {
+    display: none;
+  }
+
+  .header--on-light:not(.header--scrolled) .header__logo-img--dark {
+    display: block;
+  }
+
+  .header--on-light:not(.header--scrolled) .header__item:has([aria-expanded="true"]) .header__link,
+  .header--on-light:not(.header--scrolled) .header__link:hover,
+  .header--on-light:not(.header--scrolled) .header__link:focus-visible {
+    background: color-mix(in srgb, var(--color-grey-900) 6%, transparent);
+  }
+
+  .header--on-light:not(.header--scrolled) .header__login {
+    background: var(--color-grey-200);
+    border-color: var(--color-grey-300);
+    color: var(--color-grey-900);
+  }
+
+  .header--on-light:not(.header--scrolled) .header__cta-button {
+    background: var(--color-grey-950);
+    color: var(--color-grey-100);
+  }
+
+  .header--on-light:not(.header--scrolled) .header__burger-bar {
+    background: var(--color-grey-900);
+  }
+
+  /* base.css gives the header's focus ring its on-dark (white) colour — on the
+     cream page it must be the regular green one. */
+  .header--on-light:not(.header--scrolled) :focus-visible {
+    outline-color: var(--color-focus);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+    .header--on-light:not(.header--scrolled) .header__login:hover {
+      background: var(--color-grey-300);
     }
   }
 

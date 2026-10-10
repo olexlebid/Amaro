@@ -14,7 +14,15 @@ const currentYear = new Date().getFullYear();
 const columns = [
   {
     heading: "Schule:",
-    links: ["Trainingsplan", "Amaro Team", "Mediathek", "Aktuelles", "Amaro Fashion", "Feiern bei uns", "Kontakt"],
+    links: [
+      "Trainingsplan",
+      "Amaro Team",
+      "Mediathek",
+      { label: "Aktuelles", href: "/blog" },
+      "Amaro Fashion",
+      "Feiern bei uns",
+      "Kontakt",
+    ],
   },
   {
     heading: "Kurse:",

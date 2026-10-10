@@ -31,10 +31,11 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
 <BaseLayout
   title="Blog — Tanzschule Amaro"
   description="Neuigkeiten, Erfolge und Tipps rund um Tanzschule Amaro in Hannover-Badenstedt."
+  headerSurface="light"
 >
   <section class="blog-hero section">
     <div class="container blog-hero__inner">
-      <p class="blog-hero__eyebrow u-upper-200">Blog</p>
+      <p class="blog-hero__eyebrow">Neuigkeiten</p>
       <h1 class="blog-hero__heading">Neuigkeiten von Tanzschule Amaro</h1>
     </div>
   </section>
@@ -102,21 +103,39 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
 </script>
 
 <style>
+  /* Reference mockup: centered green eyebrow + oversized two-line title on
+     the cream page, filter pills left-aligned below. Top padding clears the
+     floating (transparent) header. */
+  .blog-hero {
+    padding-top: clamp(7.5rem, 16vh, var(--space-38));
+    padding-bottom: clamp(3rem, 8vw, 7.5rem);
+  }
+
   .blog-hero__inner {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    align-items: center;
+    gap: var(--space-6);
+    text-align: center;
   }
 
   .blog-hero__eyebrow {
-    color: var(--color-text-muted);
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: var(--font-body-200-size);
+    line-height: var(--font-body-200-line);
+    /* green-600, not the mockup's green-500: text must stay >= 4.5:1 (docs/accessibility.md) */
+    color: var(--color-green-600);
   }
 
   .blog-hero__heading {
+    max-width: 9em;
     font-family: var(--font-family-base);
     font-weight: var(--font-title-weight);
-    font-size: clamp(2.5rem, 6vw, var(--font-title-600-size));
-    line-height: var(--font-title-600-line);
+    font-size: clamp(2.5rem, 7vw, var(--font-title-800-size));
+    line-height: var(--font-title-800-line);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
     color: var(--color-grey-900);
   }
 
@@ -127,25 +146,26 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
   .blog-list__filter {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-2);
     margin-bottom: var(--space-10);
   }
 
   .blog-list__filter-btn {
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-6);
     border-radius: 32px;
     border: 1px solid var(--color-grey-300);
-    background: var(--color-grey-100);
-    color: var(--color-grey-700);
+    background: transparent;
+    color: var(--color-grey-800);
     font-family: var(--font-family-base);
-    font-weight: 700;
-    font-size: var(--font-body-100-size);
+    font-weight: 600;
+    font-size: var(--font-body-200-size);
   }
 
   .blog-list__filter-btn[aria-pressed="true"] {
-    background: var(--color-grey-900);
+    background: var(--color-grey-950);
     border-color: var(--color-grey-950);
-    color: var(--color-grey-50);
+    color: var(--color-grey-100);
   }
 
   .blog-list__grid {

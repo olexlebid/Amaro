@@ -17,9 +17,13 @@ interface Props {
   // Social-share title; defaults to `title` (the <title> tag can be longer than the preview headline).
   ogTitle?: string;
   ogDescription?: string;
+  // What sits under the floating header on this page: "dark" (default — hero
+  // video/photo, header uses light text) or "light" (cream page background —
+  // header uses dark text/logo until it collapses into its dark pill on scroll).
+  headerSurface?: "dark" | "light";
 }
 
-const { title, description, ogTitle = title, ogDescription = description } = Astro.props;
+const { title, description, ogTitle = title, ogDescription = description, headerSurface = "dark" } = Astro.props;
 
 // Same preview image on every page for now — no per-page override exists yet.
 const ogImage = await getImage({ src: ogImageSource, format: "jpg" });
@@ -62,7 +66,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site);
     <a class="skip-link" href="#main">Zum Inhalt springen</a>
     <SmoothScroll />
     <Preloader />
-    <Header />
+    <Header surface={headerSurface} />
     <!-- Landmark lives here (not in each page) so every page gets the skip-link target. -->
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
