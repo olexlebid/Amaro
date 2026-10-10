@@ -1,0 +1,287 @@
+---
+// "Die Gruppen" — one card per age group of the Kindertanz & Hip-Hop course.
+// Data comes from the `groups` collection (src/content/groups/*.json); the
+// "Anmelden" / "Probestunde" buttons open <BookingSheet> (src/components/
+// BookingSheet.astro), which must be on the same page.
+//
+// Layout values were measured from the approved screenshots (1440 frame);
+// no Figma node link for this page yet — verify once it is supplied.
+import { getCollection } from "astro:content";
+import { Picture } from "astro:assets";
+import Button from "../Button.astro";
+
+const groups = (await getCollection("groups"))
+  .filter((group) => group.data.course.id === "kindertanz-hip-hop")
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="groups section" id="gruppen" aria-labelledby="groups-heading">
+  <div class="container container--inset">
+    <header class="groups__intro">
+      <div class="groups__title">
+        <p class="groups__eyebrow u-upper-200">Die Gruppen</p>
+        <h2 class="groups__heading" id="groups-heading">Für jedes Alter die richtige Gruppe</h2>
+      </div>
+      <p class="groups__lead">
+        Sechs Gruppen, ein Saal. Sucht euch aus, wo ihr oder euer Kind gerade steht, der Rest ergibt sich beim
+        Probetraining.
+      </p>
+    </header>
+
+    <ul class="groups__list">
+      {groups.map(({ data: group }) => (
+        <li>
+          <article class="group-card">
+            <div class="group-card__body">
+              <div class="group-card__head">
+                <h3 class="group-card__title">{group.title}</h3>
+                <p class="group-card__age">
+                  <span class="group-card__age-number">{group.ageRange}</span>
+                  <span class="group-card__age-unit">Jahren</span>
+                </p>
+              </div>
+
+              <p class="group-card__text">{group.description}</p>
+
+              <dl class="group-card__facts">
+                <div class="group-card__fact">
+                  <dt>Trainer:</dt>
+                  <dd>{group.trainer}</dd>
+                </div>
+                <div class="group-card__fact">
+                  <dt>Termin:</dt>
+                  <dd>{group.termin}</dd>
+                </div>
+                <div class="group-card__fact">
+                  <dt>Preis:</dt>
+                  <dd>{group.price}</dd>
+                </div>
+              </dl>
+
+              <div class="group-card__actions">
+                <Button
+                  variant="primary"
+                  icon="right"
+                  data-booking-trigger
+                  data-booking-kind="anmelden"
+                  data-booking-group={group.title}
+                  data-booking-details={`${group.ageRange} Jahren · ${group.termin}`}
+                >
+                  Anmelden<span class="u-visually-hidden"> – {group.title}</span>
+                </Button>
+                <Button
+                  variant="tertiary"
+                  icon="right"
+                  data-booking-trigger
+                  data-booking-kind="probestunde"
+                  data-booking-group={group.title}
+                  data-booking-details={`${group.ageRange} Jahren · ${group.termin}`}
+                >
+                  Probestunde<span class="u-visually-hidden"> – {group.title}</span>
+                </Button>
+              </div>
+            </div>
+
+            <div class="group-card__media">
+              <Picture
+                src={group.image}
+                alt={group.imageAlt}
+                widths={[480, 768, 1024]}
+                sizes="(max-width: 900px) 100vw, 527px"
+                formats={["avif", "webp"]}
+                fallbackFormat="jpg"
+              />
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .groups__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+    gap: var(--space-10);
+    align-items: end;
+    margin-bottom: var(--space-19);
+  }
+
+  .groups__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .groups__heading {
+    font-family: var(--font-family-base);
+    font-weight: var(--font-title-weight);
+    /* 80px at 1440 (5.56vw) — the Figma title/600 step. */
+    font-size: clamp(2.5rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+  }
+
+  .groups__lead {
+    font-size: var(--font-body-400-size);
+    line-height: var(--font-body-400-line);
+    color: var(--color-text-muted);
+  }
+
+  .groups__list {
+    display: grid;
+    gap: var(--space-10);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .group-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+    padding: var(--space-6);
+    border: 1px solid var(--color-grey-300);
+    border-radius: 16px;
+    background: var(--color-grey-200);
+  }
+
+  /* 24px card padding + 16px here = the design's 40px text inset; the 28.5rem
+     cap (457px) leaves the empty gutter between text and photo. */
+  .group-card__body {
+    display: flex;
+    flex-direction: column;
+    max-width: calc(28.5rem + 2 * var(--space-4));
+    padding: var(--space-4);
+  }
+
+  .group-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .group-card__title {
+    font-family: var(--font-family-base);
+    font-weight: var(--font-title-weight);
+    /* 32px — between the title/200 (28) and title/400 (40) steps; measured
+       from the design (title/200 rendered noticeably narrower). */
+    font-size: 2rem;
+    line-height: 1.15em;
+  }
+
+  /* Age pill: big number + small uppercase unit. */
+  .group-card__age {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: baseline;
+    gap: var(--space-1);
+    padding: 3px 10px;
+    border: 1px solid var(--color-grey-300);
+    border-radius: 32px;
+    background: var(--color-grey-5p);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-upper-weight);
+    line-height: 1.2;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .group-card__age-number {
+    font-size: 1rem;
+  }
+
+  .group-card__age-unit {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .group-card__text {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .group-card__facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-grey-300);
+  }
+
+  .group-card__fact {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .group-card__fact dt {
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .group-card__fact dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    color: var(--color-text);
+  }
+
+  .group-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+    margin-top: auto;
+  }
+
+  /* The photo is absolutely filled so its own aspect ratio never drives the
+     row height — the text column does, and the photo stretches to match. */
+  .group-card__media {
+    position: relative;
+    min-height: 240px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .group-card__media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Stacked card (Figma mobile card): photo on top, flush with the card
+     edges and following its rounded top corners. */
+  @media (max-width: 900px) {
+    .group-card {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .group-card__media {
+      order: -1;
+      min-height: 0;
+      aspect-ratio: 320 / 204;
+      border-radius: 0;
+    }
+
+    .group-card__body {
+      max-width: none;
+      padding: var(--space-4);
+      padding-block: var(--space-6);
+    }
+
+    .groups__intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+      margin-bottom: var(--space-10);
+    }
+
+    .groups__lead {
+      padding-bottom: 0;
+    }
+  }
+</style>

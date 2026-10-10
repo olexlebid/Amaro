@@ -116,10 +116,19 @@ main:focus {
   padding-inline: clamp(1rem, 4vw, var(--space-6));
 }
 
-/* Scroll lock while Gallery.astro's lightbox is open — on <html> rather than
-   <body> so it also blocks Lenis (SmoothScroll.astro), which scrolls the
-   document itself rather than a wrapper element. */
-html.has-lightbox-open {
+/* Wider side inset used by the course sub-pages (Kindertanz & Hip-Hop ...):
+   108px at 1440 (7.5vw), measured from the approved design, vs. the 88px of
+   the plain .container. Box is capped at 1440 and stays centered above that. */
+.container--inset {
+  max-width: 1440px;
+  padding-inline: clamp(1.5rem, 7.5vw, 6.75rem);
+}
+
+/* Scroll lock while Gallery.astro's lightbox or BookingSheet.astro is open —
+   on <html> rather than <body> so it also blocks Lenis (SmoothScroll.astro),
+   which scrolls the document itself rather than a wrapper element. */
+html.has-lightbox-open,
+html.has-sheet-open {
   overflow: hidden;
 }
 

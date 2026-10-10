@@ -2,7 +2,7 @@
 // §6.2), not registered in Keystatic — owners only get `schedule`/`gallery`/
 // `team`. One JSON file per course under src/content/courses/, id = filename
 // = slug.
-import { defineCollection, z } from "astro:content";
+import { defineCollection, reference, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 const courses = defineCollection({
@@ -46,4 +46,27 @@ const news = defineCollection({
     }),
 });
 
-export const collections = { courses, news };
+// `groups` — the individual age groups listed on a course's page (e.g. the six
+// Kindertanz & Hip-Hop groups), one JSON file per group under
+// src/content/groups/. `trainer` / `termin` / `price` are plain text for now;
+// once the owners' `schedule` and `team` collections exist (CLAUDE.md §6.1)
+// they should come from there instead of being repeated here.
+const groups = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "./src/content/groups" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      course: reference("courses"),
+      order: z.number(),
+      // Display value for the age badge, e.g. "3-6" or "16+" (the unit is added in the markup).
+      ageRange: z.string(),
+      description: z.string(),
+      trainer: z.string(),
+      termin: z.string(),
+      price: z.string(),
+      image: image(),
+      imageAlt: z.string(),
+    }),
+});
+
+export const collections = { courses, news, groups };

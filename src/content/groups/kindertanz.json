@@ -1,0 +1,12 @@
+{
+  "title": "Kindertanz",
+  "course": "kindertanz-hip-hop",
+  "order": 1,
+  "ageRange": "3-6",
+  "description": "Springen, drehen, zuhören, wieder springen. Hier lernen Kinder ihren Körper kennen, lange bevor sie Schritte lernen. Romeleen ist ausgebildet für genau diese Altersgruppe.",
+  "trainer": "Romeleen Priebe",
+  "termin": "Mo. 15:30",
+  "price": "von 39€ / Monat",
+  "image": "../../assets/kindertanz/group_kindertanz.jpg",
+  "imageAlt": "Kinder in bunten Shirts posieren gemeinsam mit ihren Trainern im Tanzsaal"
+}

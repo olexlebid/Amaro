@@ -24,7 +24,7 @@ import heroBg from "../../assets/kindertanz/hero_bg.jpg";
     <div class="kindertanz-hero__overlay"></div>
   </div>
 
-  <div class="container kindertanz-hero__content">
+  <div class="container container--inset kindertanz-hero__content">
     <div class="kindertanz-hero__top">
       <p class="kindertanz-hero__eyebrow">Kindertanz &amp; Hip-Hop</p>
       <h1 class="kindertanz-hero__heading">Wo alles mit fünf, sechs, sieben, acht anfängt.</h1>
@@ -35,7 +35,6 @@ import heroBg from "../../assets/kindertanz/hero_bg.jpg";
         Von der ersten Stunde mit vier Jahren bis zur Crew, die norddeutscher Meister geworden ist. Sechs Gruppen, ein
         Saal, eine kostenlose Probestunde.
       </p>
-      <!-- TODO: #gruppen is the anchor of the course-cards section (next section). -->
       <Button class="kindertanz-hero__cta" variant="tertiary" icon="right" href="#gruppen">Alle Gruppen ansehen</Button>
     </div>
   </div>
@@ -74,11 +73,9 @@ import heroBg from "../../assets/kindertanz/hero_bg.jpg";
   .kindertanz-hero__content {
     position: relative;
     /* Single in-flow child of the hero's flex row: stretch it to the full row
-       (see Startseite Hero.astro for why), then re-center a 1440px box so the
-       measured 108px inset holds on wider screens too. */
+       (see Startseite Hero.astro for why); the side inset comes from
+       .container--inset. */
     width: 100%;
-    max-width: 1440px;
-    padding-inline: clamp(1.5rem, 7.5vw, 6.75rem); /* 108px at 1440 */
     padding-bottom: 3.5rem; /* 56px */
     color: var(--color-grey-100);
   }

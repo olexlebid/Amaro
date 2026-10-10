@@ -1,9 +1,11 @@
 ---
 // Kindertanz & Hip-Hop — landing page for parents of kids 3–12 and teens.
 // Sections are added one by one as designs arrive (see docs/structure.md §
-// "Kindertanz & Hip-Hop"): Hero → age selector → course cards → champions → FAQ.
+// "Kindertanz & Hip-Hop"): Hero → Groups (cards + booking sheet) → champions → FAQ.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/kindertanz/Hero.astro";
+import Groups from "../components/kindertanz/Groups.astro";
+import BookingSheet from "../components/BookingSheet.astro";
 ---
 
 <BaseLayout
@@ -12,4 +14,6 @@ import Hero from "../components/kindertanz/Hero.astro";
   description="Kindertanz und Hip-Hop für Kinder und Jugendliche ab 3 Jahren in Hannover-Badenstedt: sechs Gruppen, erfahrene ADTV-Trainer und eine kostenlose Probestunde."
 >
   <Hero />
+  <Groups />
+  <BookingSheet />
 </BaseLayout>
