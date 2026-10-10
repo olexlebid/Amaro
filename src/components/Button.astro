@@ -5,6 +5,10 @@ import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import ArrowIcon from "./icons/ArrowIcon.astro";
 
 interface Props {
+  // Extra attributes (data-*, aria-*) are spread onto the root element, e.g.
+  // the booking-sheet triggers in kindertanz/Groups.astro.
+  [attr: `data-${string}`]: string | boolean | undefined;
+  [attr: `aria-${string}`]: string | boolean | undefined;
   variant?: "primary" | "secondary" | "white" | "tertiary";
   icon?: "right" | "left" | "none";
   // Swaps the glyph for a specific use (e.g. InstagramIcon on a social CTA).
@@ -16,6 +20,9 @@ interface Props {
   // Only meaningful together with href, for links that leave the site.
   target?: "_blank";
   rel?: string;
+  // Only for the <button> form (no href). Defaults to "button" so a Button
+  // dropped inside a <form> never submits it by accident.
+  type?: "button" | "submit";
   class?: string;
   // A button that should fill a narrow (mobile) container's width — never a
   // bespoke `width: 100%` per usage, which stretches edge-to-edge with
@@ -33,8 +40,10 @@ const {
   href,
   target,
   rel,
+  type,
   class: className,
   fullWidth = false,
+  ...rest
 } = Astro.props;
 const Tag = href ? "a" : "button";
 ---
@@ -44,6 +53,8 @@ const Tag = href ? "a" : "button";
   href={href}
   target={target}
   rel={rel}
+  type={href ? undefined : (type ?? "button")}
+  {...rest}
 >
   {icon === "left" && (
     <span class="button__icon-wrap">

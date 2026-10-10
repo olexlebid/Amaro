@@ -1,0 +1,415 @@
+---
+// Right-hand side sheet with a booking / trial-lesson request form. One
+// instance per page; any element with `data-booking-trigger` opens it:
+//   data-booking-kind="anmelden" | "probestunde"
+//   data-booking-group="HipHop Kids"          (shown in the header, sent as `group`)
+//   data-booking-details="9-12 Jahren · Mo. 15:30"
+//
+// Built on a native <dialog> (focus trap, Esc, inert background, focus return
+// for free) and plain CSS in the visual language of shadcn/ui's Sheet + Input
+// + Label + Checkbox — the project deliberately has no React/Tailwind (see
+// CLAUDE.md §3), so the shadcn components themselves are not installed.
+//
+// TODO(Nimbus): the form does not send anything yet. Real bookings go through
+// Nimbus Cloud (CLAUDE.md §3) — replace the submit handler below once the
+// integration (embed vs. link) is decided.
+import CloseIcon from "./icons/CloseIcon.astro";
+import Button from "./Button.astro";
+---
+
+<dialog class="booking-sheet" id="booking-sheet" aria-labelledby="booking-sheet-title" data-booking-sheet data-lenis-prevent>
+  <div class="booking-sheet__panel">
+    <button class="booking-sheet__close" type="button" aria-label="Schließen" data-booking-close>
+      <CloseIcon size={18} />
+    </button>
+
+    <div class="booking-sheet__scroll">
+      <header class="booking-sheet__header">
+        <p class="booking-sheet__group" data-booking-group-label></p>
+        <h2 class="booking-sheet__title" id="booking-sheet-title" tabindex="-1" autofocus data-booking-title>Anmelden</h2>
+        <p class="booking-sheet__description" data-booking-description></p>
+      </header>
+
+      <form class="booking-sheet__form" data-booking-form>
+        <input type="hidden" name="anfrage" data-booking-field-kind />
+        <input type="hidden" name="gruppe" data-booking-field-group />
+
+        <div class="field">
+          <label class="field__label" for="booking-name">Vor- und Nachname</label>
+          <input class="field__control" id="booking-name" name="name" type="text" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="booking-email">E-Mail</label>
+          <input class="field__control" id="booking-email" name="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="booking-phone">
+            Telefon <span class="field__optional">(optional)</span>
+          </label>
+          <input class="field__control" id="booking-phone" name="telefon" type="tel" autocomplete="tel" />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="booking-message">
+            Nachricht <span class="field__optional">(optional)</span>
+          </label>
+          <textarea
+            class="field__control field__control--textarea"
+            id="booking-message"
+            name="nachricht"
+            rows="3"
+            placeholder="Z. B. Name und Alter des Kindes oder ein Wunschtermin"></textarea>
+        </div>
+
+        <div class="field field--check">
+          <input class="field__checkbox" id="booking-consent" name="einwilligung" type="checkbox" required />
+          <label class="field__check-label" for="booking-consent">
+            Ich habe die <a href="#">Datenschutzerklärung</a> gelesen und bin damit einverstanden, dass die Tanzschule
+            Amaro mich zu dieser Anfrage kontaktiert.
+          </label>
+        </div>
+
+        <Button class="booking-sheet__submit" variant="primary" icon="right" type="submit" fullWidth>
+          <span data-booking-submit-label>Anfrage senden</span>
+        </Button>
+      </form>
+
+      <!-- Shown instead of the form after a valid submit. -->
+      <div class="booking-sheet__done" data-booking-done role="status" tabindex="-1" hidden>
+        <p class="booking-sheet__done-title">Danke für deine Anfrage!</p>
+        <p class="booking-sheet__description">Wir melden uns bei dir mit den nächsten Schritten.</p>
+        <Button variant="tertiary" icon="none" data-booking-close>Schließen</Button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  /* The <dialog> itself is a transparent full-viewport layer, so a click that
+     lands on it (not on the panel) is a click on the backdrop. */
+  .booking-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    overflow: hidden;
+  }
+
+  .booking-sheet::backdrop {
+    background: color-mix(in srgb, var(--color-grey-950) 55%, transparent);
+    opacity: 0;
+  }
+
+  .booking-sheet.is-open::backdrop {
+    opacity: 1;
+  }
+
+  .booking-sheet__panel {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    display: flex;
+    width: min(33rem, calc(100% - 2 * var(--space-3)));
+    border-radius: 16px;
+    background: var(--color-grey-200);
+    box-shadow: 0 8px 40px var(--color-grey-20p);
+    transform: translateX(calc(100% + var(--space-6)));
+  }
+
+  .booking-sheet.is-open .booking-sheet__panel {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .booking-sheet::backdrop {
+      transition: opacity 0.3s ease;
+    }
+
+    .booking-sheet__panel {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  .booking-sheet__scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-16) var(--space-8) var(--space-8);
+    border-radius: inherit;
+  }
+
+  .booking-sheet__close {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-grey-10p);
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .booking-sheet__close:hover {
+      background: var(--color-grey-20p);
+    }
+  }
+
+  .booking-sheet__header {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-8);
+  }
+
+  .booking-sheet__group {
+    font-weight: var(--font-upper-weight);
+    font-size: var(--font-upper-100-size);
+    line-height: var(--font-upper-line);
+    letter-spacing: var(--font-upper-100-tracking);
+    text-transform: uppercase;
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .booking-sheet__title {
+    font-family: var(--font-family-base);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+    letter-spacing: -0.01em;
+  }
+
+  /* Initial focus target on open (so a screen reader starts at the title and
+     no ring jumps onto the close button) — same exception as `main:focus`. */
+  .booking-sheet__title:focus {
+    outline: none;
+  }
+
+  .booking-sheet__description {
+    font-size: var(--font-body-200-size);
+    line-height: var(--font-body-200-line);
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .booking-sheet__form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  /* --- Form controls, shadcn-style (label above, 8px gap, rounded input) --- */
+  .field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .field__label {
+    font-weight: 700;
+    font-size: var(--font-body-100-size);
+    line-height: 1;
+  }
+
+  .field__optional {
+    font-weight: var(--font-body-weight);
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .field__control {
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-grey-600);
+    border-radius: 8px;
+    background: var(--color-grey-50);
+    font: inherit;
+    font-size: var(--font-body-200-size);
+    color: var(--color-text);
+    box-shadow: 0 1px 2px var(--color-grey-5p);
+  }
+
+  .field__control--textarea {
+    height: auto;
+    min-height: 88px;
+    padding-block: var(--space-3);
+    resize: vertical;
+  }
+
+  .field__control::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  /* Native checkbox restyled: 18px square, green when checked, white tick. */
+  .field--check {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: var(--space-3);
+  }
+
+  .field__checkbox {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    border: 1px solid var(--color-grey-600);
+    border-radius: 4px;
+    background: var(--color-grey-50);
+    cursor: pointer;
+  }
+
+  .field__checkbox:checked {
+    border-color: var(--color-green-600);
+    background-color: var(--color-green-600);
+    /* Inline SVG tick (white, 1.6 stroke like the project's other glyphs). */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .field__check-label {
+    font-size: var(--font-body-100-size);
+    line-height: 1.4;
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .field__check-label a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .booking-sheet :global(.booking-sheet__submit) {
+    margin-top: var(--space-2);
+  }
+
+  .booking-sheet__done {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .booking-sheet__done[hidden] {
+    display: none;
+  }
+
+  .booking-sheet__done-title {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .booking-sheet__done:focus {
+    outline: none;
+  }
+
+  @media (max-width: 640px) {
+    .booking-sheet__scroll {
+      padding: var(--space-16) var(--space-5) var(--space-6);
+    }
+  }
+</style>
+
+<script>
+  // Booking sheet controller: opens the <dialog> from any [data-booking-trigger],
+  // fills it with that trigger's kind/group, animates it in and out, and swaps
+  // the form for a confirmation after a valid submit (nothing is sent yet).
+  const sheet = document.querySelector<HTMLDialogElement>("[data-booking-sheet]");
+
+  if (sheet) {
+    const form = sheet.querySelector<HTMLFormElement>("[data-booking-form]")!;
+    const done = sheet.querySelector<HTMLElement>("[data-booking-done]")!;
+    const titleEl = sheet.querySelector<HTMLElement>("[data-booking-title]")!;
+    const groupEl = sheet.querySelector<HTMLElement>("[data-booking-group-label]")!;
+    const descEl = sheet.querySelector<HTMLElement>("[data-booking-description]")!;
+    const submitLabel = sheet.querySelector<HTMLElement>("[data-booking-submit-label]")!;
+    const kindField = sheet.querySelector<HTMLInputElement>("[data-booking-field-kind]")!;
+    const groupField = sheet.querySelector<HTMLInputElement>("[data-booking-field-group]")!;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const html = document.documentElement;
+
+    const copy = {
+      anmelden: {
+        title: "Anmelden",
+        description: "Schick uns kurz deine Daten. Wir melden uns mit den nächsten Schritten.",
+        submit: "Anmeldung senden",
+      },
+      probestunde: {
+        title: "Kostenlose Probestunde",
+        description: "Probier die Gruppe in Ruhe aus. Hinterlass uns deine Daten, dann finden wir einen Termin.",
+        submit: "Probestunde anfragen",
+      },
+    } as const;
+
+    const open = (trigger: HTMLElement) => {
+      const kind = trigger.dataset.bookingKind === "probestunde" ? "probestunde" : "anmelden";
+      const group = trigger.dataset.bookingGroup ?? "";
+      const details = trigger.dataset.bookingDetails ?? "";
+
+      form.reset();
+      form.hidden = false;
+      done.hidden = true;
+
+      titleEl.textContent = copy[kind].title;
+      descEl.textContent = copy[kind].description;
+      submitLabel.textContent = copy[kind].submit;
+      groupEl.textContent = [group, details].filter(Boolean).join(" · ");
+      groupEl.hidden = !groupEl.textContent;
+      kindField.value = copy[kind].title;
+      groupField.value = group;
+
+      html.classList.add("has-sheet-open");
+      sheet.showModal();
+      // One frame later so the closed transform is painted before it animates.
+      requestAnimationFrame(() => sheet.classList.add("is-open"));
+    };
+
+    const close = () => {
+      if (!sheet.open || !sheet.classList.contains("is-open")) return;
+      sheet.classList.remove("is-open");
+      const finish = () => {
+        sheet.close();
+        html.classList.remove("has-sheet-open");
+      };
+      if (reducedMotion.matches) finish();
+      else setTimeout(finish, 320);
+    };
+
+    document.addEventListener("click", (event) => {
+      const trigger = (event.target as Element).closest<HTMLElement>("[data-booking-trigger]");
+      if (trigger) open(trigger);
+    });
+
+    sheet.querySelectorAll("[data-booking-close]").forEach((el) => el.addEventListener("click", close));
+
+    // A click on the dialog element itself is a click outside the panel.
+    sheet.addEventListener("click", (event) => {
+      if (event.target === sheet) close();
+    });
+
+    // Esc: run the same slide-out instead of the browser's instant close.
+    sheet.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      // TODO(Nimbus): send `new FormData(form)` / hand over to Nimbus here.
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    });
+  }
+</script>
