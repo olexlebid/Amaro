@@ -1,0 +1,273 @@
+---
+// Unser Team — intro → school leads → Ekaterina spotlight → trainer grid → ADTV & values → CTA.
+// Copy from the redesign draft (amaro-v2). Portraits stay placeholders until the
+// team shoot: no stock or generated faces for real people.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageIntro from "../components/shared/PageIntro.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import FactRow from "../components/shared/FactRow.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import Portrait from "../components/team/Portrait.astro";
+import TrainerGrid from "../components/team/TrainerGrid.astro";
+import { contact } from "../data/contact";
+import { booking } from "../utils/booking";
+import { withBase } from "../utils/with_base";
+
+const leads = [
+  { name: "Martin Priebe", role: "Gründer, ADTV-Ausbildungsleiter", text: "Martin hat Amaro gegründet, ist offizieller ADTV-Tanzlehrer und Ausbildungsleiter des ADTV. Er bildet also selbst neue Trainer aus. Seine Philosophie: Tanzen soll sich nie wie Pflicht anfühlen, sondern wie ein Hobby, bei dem du dich zu Hause fühlst." },
+  { name: "Romeleen Priebe", role: "Mitgründerin", text: "Romeleen hat Amaro 2006 gemeinsam mit Martin gegründet. Sie sorgt dafür, dass hinter den Kulissen alles läuft, damit du dich vom ersten Anruf bis zur letzten Stunde willkommen fühlst." },
+];
+
+const values = [
+  { title: "Hobby statt Pflicht", text: "Tanzen soll sich anfühlen wie ein Zuhause, nicht wie ein Termin. Das ist Martins Philosophie seit dem ersten Tag." },
+  { title: "Pädagogik mit System", text: "Anatomie, Bewegungslehre und Kinderpsychologie gehören zur ADTV-Ausbildung, damit dein Kind sicher und altersgerecht lernt." },
+  { title: "Technik und Mut", text: "Saubere Schritte sind die halbe Miete. Die andere Hälfte: sich auf der Bühne zu zeigen. Wir trainieren beides." },
+];
+
+const facts = [
+  { value: "18×", label: "Deutscher Meister", text: "Titel unserer Teams auf nationalen Meisterschaften" },
+  { value: "13", label: "Trainer", text: "Jeder mit eigenem Schwerpunkt" },
+  { value: "3", label: "Jahre ADTV-Ausbildung", text: "Bevor jemand bei uns allein unterrichtet" },
+  { value: "2006", label: "Gegründet", text: "In Hannover-Badenstedt" },
+];
+---
+
+<BaseLayout
+  title="Unser Team — Tanzschule Amaro Hannover"
+  description="Martin und Romeleen Priebe und 13 Trainer: ADTV-zertifizierte Pädagogik, Europameisterin Ekaterina Draganova und 18× Deutscher Meister. Lerne das Team der Tanzschule Amaro kennen."
+  headerSurface="light"
+>
+  <PageIntro eyebrow="Amaro Team" title="Deine Wegbegleiter im Tanz.">
+    Seit 2006 unter der Leitung von Martin Priebe: Unser Team verbindet ADTV-zertifizierte Pädagogik mit echter
+    Wettkampferfahrung, vom ersten Schritt bis aufs europäische Parkett.
+    <Fragment slot="actions">
+      <Button variant="primary" {...booking("probestunde")}>Kostenlose Probestunde</Button>
+      <Button variant="tertiary" href="#trainer">Trainer kennenlernen</Button>
+    </Fragment>
+  </PageIntro>
+
+  <section class="leads section" aria-labelledby="leads-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Die Leitung"
+        id="leads-heading"
+        title={["Zwei, die Amaro", "seit 2006 tragen."]}
+        lead="Gegründet in Hannover-Badenstedt, gewachsen zu einer ADTV-Tanzschule mit 13 Trainern. Und trotzdem kennen wir jede Familie beim Namen."
+      />
+      <div class="leads__list">
+        {leads.map((lead) => (
+          <article class="lead">
+            <Portrait name={lead.name} />
+            <div class="lead__copy">
+              <h3 class="lead__name">{lead.name}</h3>
+              <p class="lead__role">{lead.role}</p>
+              <p class="lead__text">{lead.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="spotlight section section--dark" aria-labelledby="spotlight-heading">
+    <div class="container container--inset">
+      <p class="spotlight__eyebrow u-upper-200">Im Rampenlicht</p>
+      <h2 class="spotlight__name" id="spotlight-heading">Ekaterina Draganova</h2>
+      <div class="spotlight__grid">
+        <p class="spotlight__title">Europameisterin in Standard und Latein</p>
+        <div class="spotlight__copy">
+          <p>
+            Ekaterina unterrichtet bei uns Paare und ambitionierte Turniertänzer. Ihren eigenen Weg vom Trainingssaal aufs
+            internationale Parkett gibt sie an ihre Schüler weiter: Technik allein reicht nicht, es braucht auch den Mut,
+            sich zu zeigen.
+          </p>
+          <Button variant="tertiary" href={withBase("/gesellschaftstanz")}>Paartanz bei Ekaterina</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <TrainerGrid />
+
+  <section class="adtv section section--tint" aria-labelledby="adtv-heading">
+    <div class="container container--inset">
+      <div class="adtv__grid">
+        <div>
+          <p class="adtv__eyebrow u-upper-200">ADTV & Werte</p>
+          <h2 class="adtv__title" id="adtv-heading">Was steckt hinter dem ADTV-Siegel?</h2>
+          <p class="adtv__lead">
+            ADTV steht für Allgemeiner Deutscher Tanzlehrerverband, den strengsten Qualitätsstandard für Tanzpädagogik in
+            Deutschland. Die Ausbildung dauert drei Jahre und geht weit über Schrittfolgen hinaus.
+          </p>
+        </div>
+        <ul class="adtv__values">
+          {values.map((value) => (
+            <li class="adtv__value">
+              <h3 class="adtv__value-title">{value.title}</h3>
+              <p class="adtv__value-text">{value.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <FactRow items={facts} />
+    </div>
+  </section>
+
+  <CtaPanel
+    title={["Werde Teil", "des Amaro-Teams."]}
+    text="Als Schüler in deiner ersten Probestunde oder als Trainer mit eigener Leidenschaft."
+  >
+    <Button variant="white" {...booking("probestunde")}>Kostenlose Probestunde</Button>
+    <Button variant="tertiary" href={`mailto:${contact.mail}?subject=Bewerbung%20als%20Trainer%20oder%20Trainerin`}>Als Trainer bewerben</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .leads {
+    padding-top: 0;
+  }
+
+  .leads__list {
+    display: grid;
+    gap: var(--space-16);
+  }
+
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: var(--space-8) var(--space-16);
+    align-items: end;
+  }
+
+  .lead:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+
+  .lead:nth-child(even) .lead__copy {
+    order: -1;
+  }
+
+  .lead__name {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2rem, 4.2vw, 3.75rem);
+    line-height: 1em;
+    letter-spacing: -0.02em;
+  }
+
+  .lead__role {
+    margin-block: var(--space-3) var(--space-8);
+    font-weight: 700;
+    color: var(--color-green-600);
+  }
+
+  .lead__text {
+    max-width: 34rem;
+    font-size: 1.125rem;
+    line-height: 1.5em;
+    color: var(--color-text-muted);
+  }
+
+  .spotlight__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-green-300);
+  }
+
+  .spotlight__name {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.75rem, 11.2vw, 11rem);
+    line-height: 0.88em;
+    letter-spacing: -0.04em;
+  }
+
+  .spotlight__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-16);
+    margin-top: var(--space-16);
+  }
+
+  .spotlight__title {
+    max-width: 15em;
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: var(--font-title-200-line);
+    text-wrap: balance;
+  }
+
+  .spotlight__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-8);
+    font-size: 1.125rem;
+    line-height: 1.5em;
+    color: var(--color-text-muted);
+  }
+
+  .adtv__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-16);
+    margin-bottom: var(--space-16);
+  }
+
+  .adtv__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .adtv__title {
+    margin-bottom: var(--space-6);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .adtv__lead {
+    max-width: 30rem;
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .adtv__values {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .adtv__value {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .adtv__value-title {
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .adtv__value-text {
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .lead,
+    .lead:nth-child(even),
+    .spotlight__grid,
+    .adtv__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lead:nth-child(even) .lead__copy {
+      order: 0;
+    }
+
+    .spotlight__grid {
+      margin-top: var(--space-10);
+    }
+  }
+</style>

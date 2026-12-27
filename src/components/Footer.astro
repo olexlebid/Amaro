@@ -8,6 +8,7 @@ import idoLogo from "../assets/partner-logos/ido_logo.png";
 import tafLogo from "../assets/partner-logos/taf_logo.png";
 import datLogo from "../assets/partner-logos/dat_logo.png";
 import hygieneLogo from "../assets/partner-logos/hygiene_logo.png";
+import { contact } from "../data/contact";
 import { withBase } from "../utils/with_base";
 
 const currentYear = new Date().getFullYear();
@@ -16,32 +17,38 @@ const columns = [
   {
     heading: "Schule:",
     links: [
-      "Trainingsplan",
-      "Amaro Team",
-      "Mediathek",
+      { label: "Trainingsplan", href: "/kursplan" },
+      { label: "Amaro Team", href: "/team" },
+      { label: "Mediathek", href: "/mediathek" },
       { label: "Aktuelles", href: "/blog" },
       "Amaro Fashion",
-      "Feiern bei uns",
-      "Kontakt",
+      { label: "Feiern bei uns", href: "/eventlocation" },
+      { label: "Kontakt", href: "/kontakt" },
     ],
   },
   {
     heading: "Kurse:",
     links: [
       { label: "Kindertanz & Hip-Hop", href: "/kindertanz-hip-hop" },
-      "Masterclass",
-      "Hochzeitstanz",
-      "Gesellschaftstanz",
-      "Schülerkurse",
+      { label: "Masterclass", href: "/masterclass" },
+      { label: "Hochzeitstanz", href: "/hochzeitstanz" },
+      { label: "Gesellschaftstanz", href: "/gesellschaftstanz" },
+      { label: "Schülerkurse", href: "/schuelerkurse" },
     ],
   },
   {
     heading: "Rechtliches:",
-    links: ["Impressum", "Datenschutz", "Cookie-Einstellungen", "Kündigen hier", "Häufige Fragen"],
+    links: [
+      { label: "Impressum", href: "/impressum" },
+      { label: "Datenschutz", href: "/datenschutz" },
+      { label: "Cookie-Einstellungen", href: "/cookies" },
+      { label: "Kündigen hier", href: "/kuendigen" },
+      { label: "Häufige Fragen", href: "/faq" },
+    ],
   },
   {
     heading: "Social:",
-    links: ["Instagram", "Spotify", "Facebook", "YouTube"],
+    links: [{ label: "Instagram", href: contact.instagram }, "Spotify", "Facebook", "YouTube"],
   },
 ];
 
@@ -78,7 +85,7 @@ const partnerLogos = [
           <p class="footer__column-heading">{column.heading}</p>
           <ul>
             {column.links.map((link) => {
-              // Plain strings are placeholders ("#") for pages that don't exist yet.
+              // Plain strings are placeholders ("#") for targets we have no URL for yet (shop, social profiles).
               const { label, href } = typeof link === "string" ? { label: link, href: "#" } : link;
               return <li><a href={withBase(href)}>{label}</a></li>;
             })}

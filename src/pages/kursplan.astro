@@ -1,0 +1,146 @@
+---
+// Kursplan — weekly timetable with age + weekday filters, colour legend, how-to, CTA.
+// Copy from the redesign draft (amaro-v2); example times until Nimbus / `schedule`.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageIntro from "../components/shared/PageIntro.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import StepList from "../components/shared/StepList.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import WeekPlan from "../components/kursplan/WeekPlan.astro";
+import { contact } from "../data/contact";
+import { booking } from "../utils/booking";
+
+const audiences = [
+  { key: "kids", title: "Kids", age: "3–12 Jahre", text: "Kindertanz, Mini-Kids und HipHop Kids: spielerisch, mit viel Bewegung und Musik." },
+  { key: "teens", title: "Teens & Crews", age: "12–16 Jahre", text: "HipHop Juniors und unsere Crews wie Whazz up, Bionic oder Sharksbite, vom Training bis auf die Bühne." },
+  { key: "adults", title: "Erwachsene", age: "ab 16 Jahren", text: "HipHop Adults und Classic: Du bist nie zu alt für deinen ersten Groove." },
+  { key: "paare", title: "Paare", age: "zu zweit", text: "Grundkurs, Paarkurs, Clubprogramm und Clubtanz: euer fester Abend." },
+];
+
+const steps = [
+  { title: "Kurs antippen", text: "Im Plan auf deinen Wunschkurs tippen." },
+  { title: "Probestunde anfragen", text: "Kurz deine Daten dalassen, wir melden uns mit dem Termin." },
+  { title: "Einfach vorbeikommen", text: "Bequeme Kleidung, Wasserflasche, gute Laune. Fertig." },
+];
+---
+
+<BaseLayout
+  title="Kursplan — Tanzschule Amaro Hannover"
+  description="Alle Gruppen der Tanzschule Amaro auf einen Blick, von den Mini-Kids bis zum Paarkurs am Sonntag. Filter setzen, Kurs antippen, kostenlose Probestunde sichern."
+  headerSurface="light"
+>
+  <PageIntro eyebrow="Kursplan" title="Finde deine Stunde." compact>
+    Alle Gruppen auf einen Blick, von den Mini-Kids bis zum Paarkurs am Sonntag. Filter setzen, Kurs antippen,
+    Probestunde sichern.
+  </PageIntro>
+
+  <WeekPlan />
+
+  <section class="legend section section--tint" aria-labelledby="legend-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="So funktioniert’s"
+        id="legend-heading"
+        title={["Vier Farben. Ein Plan."]}
+        lead="Jede Farbe steht für eine Gruppe. So siehst du sofort, wo du oder dein Kind hingehörst."
+      />
+      <div class="legend__grid">
+        <ul class="legend__list">
+          {audiences.map((audience) => (
+            <li class={`legend__item legend__item--${audience.key}`}>
+              <h3 class="legend__title">{audience.title}</h3>
+              <p class="legend__age">{audience.age}</p>
+              <p class="legend__text">{audience.text}</p>
+            </li>
+          ))}
+        </ul>
+        <StepList steps={steps} />
+      </div>
+    </div>
+  </section>
+
+  <CtaPanel
+    title={["Unsicher?", "Wir finden deine Gruppe."]}
+    text="Sag uns Alter, Lieblingsstil und Wunschtag, wir schlagen dir die passende Gruppe vor."
+  >
+    <Button variant="white" {...booking("probestunde")}>Kostenlose Probestunde</Button>
+    <Button variant="tertiary" href={contact.phoneHref}>{contact.phone}</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .legend__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--space-10) var(--space-16);
+    align-items: center;
+  }
+
+  .legend__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend__item {
+    display: flex;
+    flex-direction: column;
+    min-height: 14rem;
+    padding: var(--space-6);
+    border-radius: 16px;
+    color: var(--color-grey-900);
+  }
+
+  .legend__item--kids {
+    background: var(--color-orange-200);
+  }
+
+  .legend__item--teens {
+    background: var(--color-green-200);
+  }
+
+  .legend__item--adults {
+    background: var(--color-grey-50);
+  }
+
+  .legend__item--paare {
+    background: var(--color-grey-800);
+    color: var(--color-grey-50);
+  }
+
+  .legend__title {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: var(--font-title-200-line);
+  }
+
+  .legend__age {
+    margin-block: var(--space-1) var(--space-8);
+    font-weight: 700;
+  }
+
+  .legend__text {
+    margin-top: auto;
+    line-height: 1.4em;
+  }
+
+  @media (max-width: 1000px) {
+    .legend__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .legend__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .legend__item {
+      min-height: 0;
+    }
+  }
+</style>

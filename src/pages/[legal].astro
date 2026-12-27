@@ -1,0 +1,72 @@
+---
+// Impressum, Datenschutz, cookie info and cancellation. The legal texts come from
+// the client / a generator and are NOT written here (CLAUDE.md §9): until then
+// each page states clearly that its content follows, and is kept out of search.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageIntro from "../components/shared/PageIntro.astro";
+import { contact } from "../data/contact";
+
+export function getStaticPaths() {
+  const pages = [
+    { slug: "impressum", title: "Impressum", note: "Der rechtliche Text wird von der Tanzschule bereitgestellt und folgt vor dem Start der Website." },
+    { slug: "datenschutz", title: "Datenschutz", note: "Die Datenschutzerklärung wird von der Tanzschule bereitgestellt und folgt vor dem Start der Website." },
+    { slug: "cookies", title: "Cookie-Einstellungen", note: "Diese Vorschau setzt keine Cookies. Die Karte auf der Kontaktseite wird erst nach deinem Klick geladen." },
+    { slug: "kuendigen", title: "Kündigen", note: "Das Online-Formular zur Kündigung folgt vor dem Start der Website. Bis dahin erreichst du uns per E-Mail." },
+  ];
+  return pages.map(({ slug, ...props }) => ({ params: { legal: slug }, props }));
+}
+
+const { title, note } = Astro.props;
+---
+
+<BaseLayout title={`${title} — Tanzschule Amaro`} description={`${title} der Tanzschule Amaro in Hannover-Badenstedt.`} headerSurface="light" noindex>
+  <PageIntro eyebrow="Rechtliches" title={title} compact />
+  <section class="legal section" aria-labelledby="legal-heading">
+    <div class="container legal__inner">
+      <h2 class="legal__title" id="legal-heading">Inhalt folgt</h2>
+      <p class="legal__note">{note}</p>
+      <address class="legal__address">
+        Tanzschule Amaro<br />{contact.street}<br />{contact.city}<br />
+        <a href={contact.phoneHref}>{contact.phone}</a><br />
+        <a href={`mailto:${contact.mail}`}>{contact.mail}</a>
+      </address>
+      <Button variant="secondary" href={`mailto:${contact.mail}?subject=${encodeURIComponent(title)}`}>E-Mail schreiben</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-top: 0;
+  }
+
+  .legal__inner {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    max-width: 42rem;
+  }
+
+  .legal__title {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: var(--font-title-200-line);
+  }
+
+  .legal__note {
+    font-size: 1.125rem;
+    line-height: 1.5em;
+    color: var(--color-text-muted);
+  }
+
+  .legal__address {
+    line-height: 1.6em;
+    font-style: normal;
+  }
+
+  .legal__address a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

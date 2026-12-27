@@ -1,11 +1,15 @@
 ---
-// Kindertanz & Hip-Hop — landing page for parents of kids 3–12 and teens.
-// Sections are added one by one as designs arrive (see docs/structure.md §
-// "Kindertanz & Hip-Hop"): Hero → Groups (cards + booking sheet) → champions → FAQ.
+// Kindertanz & Hip-Hop — landing page for parents of kids 3–12 and teens:
+// hero → groups → trial lesson → champions → FAQ → CTA.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
 import Hero from "../components/kindertanz/Hero.astro";
 import Groups from "../components/kindertanz/Groups.astro";
-import BookingSheet from "../components/BookingSheet.astro";
+import TrialLesson from "../components/kindertanz/TrialLesson.astro";
+import Champions from "../components/kindertanz/Champions.astro";
+import FaqSection from "../components/shared/FaqSection.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import { booking } from "../utils/booking";
 ---
 
 <BaseLayout
@@ -15,5 +19,13 @@ import BookingSheet from "../components/BookingSheet.astro";
 >
   <Hero />
   <Groups />
-  <BookingSheet />
+  <TrialLesson />
+  <Champions />
+  <FaqSection category="kinder" eyebrow="Eltern-FAQ" title="Fragen, die uns Eltern oft stellen." />
+  <CtaPanel
+    title={["Die erste Stunde", "geht auf uns."]}
+    text="Such dir die passende Gruppe aus und schick uns deine Anfrage. Ohne Vertrag, ohne Risiko."
+  >
+    <Button variant="white" {...booking("probestunde", "Kindertanz & Hip-Hop")}>Kostenlose Probestunde</Button>
+  </CtaPanel>
 </BaseLayout>

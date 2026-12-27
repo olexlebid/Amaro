@@ -1,0 +1,125 @@
+---
+// Practice vs. party, two halves of one dark panel, plus the newsletter form.
+import Button from "../Button.astro";
+import CheckList from "../shared/CheckList.astro";
+import FormStatus from "../shared/FormStatus.astro";
+import SectionHead from "../shared/SectionHead.astro";
+---
+
+<section class="nights section section--dark" aria-labelledby="nights-heading">
+  <div class="container container--inset">
+    <SectionHead
+      eyebrow="Tanzabende & Praxis-Partys"
+      id="nights-heading"
+      title={["Üben oder feiern?", "Ihr wisst es vorher."]}
+      lead="Übt das Gelernte in entspannter Atmosphäre: mit guter Musik, eurem Lieblingsgetränk an der Bar und anderen Paaren, die genauso viel Spaß haben wie ihr."
+    />
+    <div class="nights__versus">
+      <article class="nights__side">
+        <p class="nights__when">Wöchentlich · Kursstunde</p>
+        <h3 class="nights__title">Üben.</h3>
+        <CheckList items={["Trainer an eurer Seite", "Neue Figuren, klarer Plan", "75 Minuten Fokus, null Vergleich"]} />
+      </article>
+      <article class="nights__side nights__side--party">
+        <p class="nights__when">Regelmäßig · Tanzabend</p>
+        <h3 class="nights__title">Feiern.</h3>
+        <CheckList items={["Eure Lieblingsmusik, freies Tanzen", "Ein Getränk an der Bar", "Andere Paare, gleiche Freude"]} />
+      </article>
+    </div>
+
+    <form class="nights__newsletter form-card" data-request-form aria-labelledby="newsletter-title">
+      <div class="nights__newsletter-grid" data-form-body>
+        <div>
+          <h3 class="form-card__title" id="newsletter-title">Der nächste Tanzabend wird gerade geplant.</h3>
+          <p class="nights__newsletter-text">Tragt euch in unseren Newsletter ein, dann verpasst ihr keinen Termin.</p>
+        </div>
+        <div class="nights__newsletter-row">
+          <div class="field">
+            <label class="field__label" for="newsletter-mail">E-Mail</label>
+            <input class="field__control" id="newsletter-mail" type="email" name="email" autocomplete="email" required />
+            <p class="field__error" id="newsletter-mail-error">Bitte gebt eine gültige E-Mail-Adresse ein.</p>
+          </div>
+          <Button variant="secondary" type="submit">Eintragen</Button>
+        </div>
+      </div>
+      <FormStatus title="Danke!" text="Ihr hört von uns, sobald der Termin steht." />
+    </form>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/request_form";
+</script>
+
+<style>
+  .nights__versus {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-10);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .nights__side {
+    padding: clamp(var(--space-6), 3.5vw, 3rem);
+    background: var(--color-grey-800);
+  }
+
+  .nights__side--party {
+    background: var(--color-green-300);
+    color: var(--color-grey-900);
+  }
+
+  .nights__title {
+    margin-block: var(--space-10) var(--space-8);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    line-height: 0.9em;
+    letter-spacing: -0.03em;
+  }
+
+  .nights__side--party :global(.check-list__icon) {
+    color: var(--color-grey-900);
+  }
+
+  .nights__newsletter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-16);
+    align-items: center;
+  }
+
+  .nights__newsletter-text {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .nights__newsletter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--space-4);
+    align-items: end;
+  }
+
+  @media (max-width: 900px) {
+    .nights__versus,
+    .nights__newsletter-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nights__title {
+      margin-block: var(--space-6);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nights__newsletter-row {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+
+    .nights__newsletter-row .field {
+      width: 100%;
+    }
+  }
+</style>

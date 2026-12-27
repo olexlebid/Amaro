@@ -1,0 +1,255 @@
+---
+// Eventlocation ("Feiern bei uns") — hero with light switcher → facts → occasions →
+// extras → request form → FAQ → CTA. Copy from the redesign draft (amaro-v2).
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageHero from "../components/shared/PageHero.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import FactRow from "../components/shared/FactRow.astro";
+import FaqSection from "../components/shared/FaqSection.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import LightSwitch from "../components/eventlocation/LightSwitch.astro";
+import RequestForm from "../components/eventlocation/RequestForm.astro";
+import Icon from "../components/icons/Icon.astro";
+import heroImage from "../assets/eventlocation/hero_saal.jpg";
+
+const facts = [
+  { value: "120", label: "Gäste maximal", text: "Bankett, Stehempfang oder Konzertbestuhlung" },
+  { value: "3", label: "Bestuhlungen", text: "Vom gesetzten Dinner bis zur offenen Tanzfläche" },
+  { value: "4", label: "Jahreszeiten", text: "Klimatisiert, im Juli so angenehm wie im Januar" },
+  { value: "0 €", label: "Parkgebühren", text: "Kostenlose Parkplätze direkt vor der Tür" },
+];
+
+const features = [
+  { icon: "users", title: "Bis zu 120 Gäste", text: "Bankett, Stehempfang oder Konzertbestuhlung: Ihr entscheidet, wie der Saal aussieht." },
+  { icon: "snow", title: "Klimaanlage", text: "Angenehm temperiert zu jeder Jahreszeit, auch wenn die Tanzfläche kocht." },
+  { icon: "music", title: "Profi-Licht & Sound", text: "Individuell auf eure Zonen einstellbar: Tanzfläche, Bühne, Lounge." },
+  { icon: "sofa", title: "Bar, Lounge, Garderobe & Terrasse", text: "Für Pausen und Gespräche abseits der Tanzfläche." },
+  { icon: "utensils", title: "Catering frei wählbar", text: "Bringt euren eigenen Caterer mit oder fragt uns nach Empfehlungen aus der Umgebung." },
+  { icon: "parking", title: "Kostenlose Parkplätze", text: "Direkt vor der Tür, eure Gäste müssen nicht im Viertel suchen." },
+] as const;
+
+const occasions = [
+  { title: "Hochzeiten", text: "Von der Trauung bis zum letzten Tanz: ein Saal, der sich für euren großen Tag herausputzen lässt." },
+  { title: "Geburtstage & Jubiläen", text: "Tanzfläche, Karaoke, laute Musik bis spät: euer Fest, eure Playlist." },
+  { title: "Junggesellenabschiede", text: "Startet mit einem privaten Tanz-Crashkurs für die ganze Gruppe, bevor der Abend richtig losgeht." },
+  { title: "Kindergeburtstage", text: "Genug Platz zum Toben, Tanzen und Kuchenessen, mit Betreuung durch unsere Trainer." },
+  { title: "Firmenfeiern & Vereine", text: "Auch für Firmenfeiern, Sommerfeste und Vereinsabende. Sprecht uns einfach an." },
+];
+
+const extras = [
+  { title: "DJ oder Moderation", text: "Ihr habt keinen? Wir vermitteln euch jemanden aus unserem Netzwerk. Euer eigener DJ ist natürlich auch willkommen." },
+  { title: "Tanz-Warm-up für eure Gäste", text: "Ein kurzer Salsa- oder Discofox-Crashkurs, danach steht garantiert niemand mehr am Rand." },
+  { title: "Auftritt für den Ehrengast", text: "Vater-Tochter-Tanz, Hochzeitsmix oder Überraschungs-Choreo: Wir proben vorher mit euch." },
+];
+---
+
+<BaseLayout
+  title="Eventlocation in Hannover für bis zu 120 Gäste — Tanzschule Amaro"
+  description="Saal mit Licht und Sound in Hannover-Badenstedt für Hochzeiten, Geburtstage, JGA, Kindergeburtstage und Firmenfeiern. Bis 120 Gäste, klimatisiert, Catering frei wählbar, kostenlose Parkplätze."
+>
+  <PageHero eyebrow="Eventlocation in Hannover-Badenstedt" title={["Dein Raum für Feiern", "bis zu 120 Gäste."]} image={heroImage} imagePosition="50% 55%">
+    <LightSwitch slot="media" />
+    Professionell mit Licht und Sound ausgestatteter Saal in Badenstedt für Hochzeiten, Geburtstage,
+    Junggesellenabschiede und Firmenfeiern.
+    <Fragment slot="actions">
+      <Button variant="primary" href="#anfrage-saal">Besichtigung vereinbaren</Button>
+      <Button variant="tertiary" href="#ausstattung">Alle Fakten</Button>
+    </Fragment>
+  </PageHero>
+
+  <section class="facts section" id="ausstattung" aria-labelledby="facts-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Ausstattung & Fakten"
+        id="facts-heading"
+        title={["Alle Fakten, bevor", "ihr fragen müsst."]}
+        lead="Ihr plant etwas Großes und wollt keine Überraschungen. Hier steht alles, was ihr für eure Planung braucht, schwarz auf weiß."
+      />
+      <FactRow items={facts} />
+      <ul class="facts__features">
+        {features.map((feature) => (
+          <li class="facts__feature">
+            <Icon name={feature.icon} />
+            <div>
+              <h3 class="facts__feature-title">{feature.title}</h3>
+              <p class="facts__feature-text">{feature.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="facts__note">Grundriss und m²-Angaben folgen. Mindestgäste und Mietdauer stimmen wir individuell mit euch ab.</p>
+    </div>
+  </section>
+
+  <section class="occasions section section--tint" aria-labelledby="occasions-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Anlässe"
+        id="occasions-heading"
+        title={["Für welchen Anlass", "sucht ihr eine Location?"]}
+        lead="Ob 20 oder 120 Gäste, ob Trauung oder Toben: Der Saal zieht sich für jeden Anlass um."
+      />
+      <ul class="occasions__list">
+        {occasions.map((occasion) => (
+          <li class="occasions__item">
+            <h3 class="occasions__title">{occasion.title}</h3>
+            <p class="occasions__text">{occasion.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="extras section" aria-labelledby="extras-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Extras"
+        id="extras-heading"
+        title={["Nicht nur der Raum.", "Das ganze Paket."]}
+        lead="Wir vermieten nicht nur vier Wände. Auf Wunsch organisieren wir alles, was den Abend zum Tanzen bringt."
+      />
+      <div class="extras__panel">
+        {extras.map((extra) => (
+          <article class="extras__item">
+            <h3 class="extras__title">{extra.title}</h3>
+            <p class="extras__text">{extra.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <RequestForm />
+
+  <FaqSection category="location" eyebrow="Location-FAQ" title="Fragen zur Location." />
+
+  <CtaPanel
+    title={["Euer Fest.", "Lasst uns darüber sprechen."]}
+    text="Prüft die Verfügbarkeit für euer Datum oder vereinbart einen Besichtigungstermin, unverbindlich und kostenlos."
+  >
+    <Button variant="white" href="#anfrage-saal">Verfügbarkeit prüfen</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .facts {
+    padding-top: clamp(4rem, 14vh, 8rem);
+  }
+
+  .facts__features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-16);
+    margin: var(--space-16) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts__feature {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .facts__feature-title {
+    margin-bottom: var(--space-1);
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.3em;
+  }
+
+  .facts__feature-text {
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+
+  .facts__note {
+    margin-top: var(--space-10);
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  .occasions__list {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-line);
+    list-style: none;
+  }
+
+  .occasions__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-3) var(--space-10);
+    align-items: center;
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .occasions__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.75rem, 4.2vw, 3.75rem);
+    line-height: 1em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .occasions__text {
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+
+  .extras__panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 16px;
+    background: var(--color-grey-900);
+    color: var(--color-grey-100);
+  }
+
+  .extras__item {
+    padding: clamp(var(--space-6), 3vw, var(--space-10));
+  }
+
+  .extras__item + .extras__item {
+    border-left: 1px solid color-mix(in srgb, var(--color-grey-50) 24%, transparent);
+  }
+
+  .extras__title {
+    min-height: 2.36em;
+    margin-bottom: var(--space-10);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: var(--font-title-200-line);
+    text-wrap: balance;
+  }
+
+  .extras__text {
+    line-height: 1.4em;
+    color: var(--color-grey-300);
+  }
+
+  @media (max-width: 900px) {
+    .facts__features,
+    .occasions__item,
+    .extras__panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facts__features {
+      margin-top: var(--space-10);
+      gap: var(--space-6);
+    }
+
+    .extras__item + .extras__item {
+      border-top: 1px solid color-mix(in srgb, var(--color-grey-50) 24%, transparent);
+      border-left: 0;
+    }
+
+    .extras__title {
+      min-height: 0;
+      margin-bottom: var(--space-3);
+    }
+  }
+</style>

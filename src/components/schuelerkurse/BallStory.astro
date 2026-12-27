@@ -1,0 +1,128 @@
+---
+// "Vorhang auf": two curtain halves open with the scroll ([data-curtain]) and
+// reveal the three acts of the way to the ball. Without motion they rest open.
+const acts = [
+  { act: "Die erste Stunde", title: "Schwitzige Hände, viel Gelächter.", text: "Alle starten bei null. Nach der ersten Runde Grundschritt ist das Eis gebrochen." },
+  { act: "Mittendrin", title: "Der Discofox sitzt. Die Gruppe auch.", text: "Dazwischen Discos, Mottopartys und Übungsabende mit Leuten, die du vorher nicht kanntest." },
+  { act: "Der große Abend", title: "Du tanzt. Deine Eltern filmen.", text: "Abschlussball oder Abiball: Du weißt genau, was du tust, und alle anderen auch." },
+];
+---
+
+<section class="ball section" aria-labelledby="ball-heading">
+  <div class="container ball__stage" data-curtain>
+    <div class="ball__content">
+      <p class="ball__eyebrow u-upper-200">Die Abschlussball-Story</p>
+      <h2 class="ball__title" id="ball-heading">Der Abend, über den ihr in zehn Jahren noch redet.</h2>
+      <ol class="ball__acts">
+        {acts.map((item) => (
+          <li class="ball__act">
+            <p class="ball__act-name">{item.act}</p>
+            <h3 class="ball__act-title">{item.title}</h3>
+            <p class="ball__act-text">{item.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <span class="ball__curtain ball__curtain--left" data-curtain-side aria-hidden="true"></span>
+    <span class="ball__curtain ball__curtain--right" data-curtain-side aria-hidden="true"></span>
+  </div>
+</section>
+
+<style>
+  .ball {
+    padding-top: clamp(4rem, 14vh, 8rem);
+  }
+
+  .ball__stage {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--color-grey-900);
+    color: var(--color-grey-100);
+  }
+
+  .ball__content {
+    padding: clamp(var(--space-16), 8vw, 7rem) clamp(2.75rem, 9.5%, 8rem);
+  }
+
+  .ball__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-green-300);
+  }
+
+  .ball__title {
+    max-width: 12em;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+    text-wrap: balance;
+  }
+
+  .ball__acts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-10);
+    margin: clamp(var(--space-16), 9vw, 8rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ball__act-name {
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-grey-50) 24%, transparent);
+    color: var(--color-grey-300);
+  }
+
+  .ball__act-title {
+    margin-bottom: var(--space-3);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+    text-wrap: balance;
+  }
+
+  .ball__act-text {
+    line-height: 1.4em;
+    color: var(--color-grey-300);
+  }
+
+  /* Curtain folds: a repeating soft gradient in the brand green. */
+  .ball__curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-green-600) 0,
+      color-mix(in srgb, var(--color-green-600) 62%, black) 3.4%,
+      var(--color-green-500) 7%,
+      var(--color-green-600) 9%
+    );
+    transform: scaleX(0.07);
+    pointer-events: none;
+  }
+
+  .ball__curtain--left {
+    left: 0;
+    transform-origin: 0 50%;
+  }
+
+  .ball__curtain--right {
+    right: 0;
+    transform-origin: 100% 50%;
+  }
+
+  @media (max-width: 900px) {
+    .ball__acts {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-10);
+    }
+
+    .ball__stage {
+      border-radius: 0;
+    }
+  }
+</style>

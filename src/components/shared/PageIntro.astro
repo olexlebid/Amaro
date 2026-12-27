@@ -1,0 +1,82 @@
+---
+// Light page opener for the utility pages (blog, Kursplan, Team, Kontakt ...):
+// centered green eyebrow + oversized title on the cream background. Use with
+// <BaseLayout headerSurface="light">. Slots: default = lead text, "actions" = buttons.
+interface Props {
+  eyebrow: string;
+  title: string;
+  // Compact = less space below, for pages where the tool itself comes first.
+  compact?: boolean;
+}
+
+const { eyebrow, title, compact = false } = Astro.props;
+---
+
+<section class:list={["page-intro", "section", compact && "page-intro--compact"]}>
+  <div class="container page-intro__inner">
+    <p class="page-intro__eyebrow">{eyebrow}</p>
+    <h1 class="page-intro__heading" data-page-heading>{title}</h1>
+    {Astro.slots.has("default") && <p class="page-intro__lead"><slot /></p>}
+    {Astro.slots.has("actions") && <div class="page-intro__actions"><slot name="actions" /></div>}
+  </div>
+</section>
+
+<script>
+  import "../../scripts/page_motion";
+</script>
+
+<style>
+  .page-intro {
+    padding-top: clamp(7.5rem, 16vh, var(--space-38)); /* clears the floating header */
+    padding-bottom: clamp(3rem, 8vw, 7.5rem);
+  }
+
+  .page-intro--compact {
+    padding-bottom: var(--space-10);
+  }
+
+  .page-intro__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .page-intro__eyebrow {
+    font-weight: 700;
+    /* green-600: green-500 fails 4.5:1 on cream (docs/accessibility.md) */
+    color: var(--color-green-600);
+  }
+
+  .page-intro__heading {
+    max-width: 9em;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, 7vw, var(--font-title-800-size));
+    line-height: var(--font-title-800-line);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--color-grey-900);
+  }
+
+  .page-intro__lead {
+    max-width: 38rem;
+    font-size: var(--font-body-400-size);
+    line-height: 1.35em;
+    text-wrap: pretty;
+    color: var(--color-text-muted);
+  }
+
+  .page-intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  @media (max-width: 640px) {
+    .page-intro__lead {
+      font-size: 1.125rem;
+    }
+  }
+</style>

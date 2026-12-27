@@ -1,0 +1,146 @@
+---
+// FAQ hub: every category from src/data/faqs.ts, with jump links and one FAQPage JSON-LD.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageIntro from "../components/shared/PageIntro.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import { contact } from "../data/contact";
+import { faqs } from "../data/faqs";
+import { withBase } from "../utils/with_base";
+
+const categories = Object.entries(faqs);
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: categories.flatMap(([, category]) =>
+    category.items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  ),
+};
+---
+
+<BaseLayout
+  title="Häufige Fragen — Tanzschule Amaro Hannover"
+  description="Antworten zu Probestunde, Kindertanz, Schülerkursen, Hochzeitstanz, Paarkursen, Teams und Saalmiete in der Tanzschule Amaro in Hannover-Badenstedt."
+  headerSurface="light"
+>
+  <PageIntro eyebrow="Häufige Fragen" title="Gut zu wissen." compact>
+    Alles, was Eltern, Paare und Tänzer uns vor der ersten Stunde fragen.
+  </PageIntro>
+
+  <div class="faq-page container container--inset">
+    <nav class="faq-page__nav" aria-label="Themen">
+      <ul>
+        {categories.map(([key, category]) => <li><a href={`#${key}`}>{category.label}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      {categories.map(([key, category]) => (
+        <section class="faq-page__group" id={key} aria-labelledby={`${key}-heading`}>
+          <h2 class="faq-page__heading" id={`${key}-heading`}>{category.label}</h2>
+          <dl class="faq-page__list">
+            {category.items.map((item) => (
+              <div class="faq-page__item">
+                <dt class="faq-page__question">{item.question}</dt>
+                <dd class="faq-page__answer">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+
+  <CtaPanel title={["Deine Frage", "ist nicht dabei?"]} text="Schreib uns oder ruf an, wir antworten persönlich.">
+    <Button variant="white" href={withBase("/kontakt#anfrage")}>Frage stellen</Button>
+    <Button variant="tertiary" href={contact.phoneHref}>{contact.phone}</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .faq-page {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: var(--space-10) var(--space-16);
+    padding-block: var(--space-6) var(--space-19);
+  }
+
+  .faq-page__nav ul {
+    position: sticky;
+    top: 7.5rem;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .faq-page__nav a {
+    display: block;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 700;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-page__nav a:hover {
+      color: var(--color-green-600);
+    }
+  }
+
+  .faq-page__group + .faq-page__group {
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  .faq-page__heading {
+    margin-bottom: var(--space-8);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .faq-page__list {
+    margin: 0;
+  }
+
+  .faq-page__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-3) var(--space-10);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq-page__question {
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.3em;
+  }
+
+  .faq-page__answer {
+    margin: 0;
+    line-height: 1.5em;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .faq-page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq-page__nav ul {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-6);
+    }
+
+    .faq-page__item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

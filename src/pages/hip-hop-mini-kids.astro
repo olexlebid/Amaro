@@ -1,0 +1,231 @@
+---
+// HipHop Mini-Kids (6–9) — hero → what kids learn → times → parent review → CTA.
+// Copy from the redesign draft (amaro-v2); its placeholder quotes are replaced by a real review.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageHero from "../components/shared/PageHero.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import Slot from "../components/shared/Slot.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import heroImage from "../assets/kindertanz/mini_kids_cypher.jpg";
+import { contact } from "../data/contact";
+import { DAY_NAMES, lessons } from "../data/example_schedule";
+import { rowOne } from "../data/reviews";
+import { booking } from "../utils/booking";
+import { withBase } from "../utils/with_base";
+
+const group = "HipHop Mini-Kids";
+const times = lessons.filter((lesson) => lesson.title === group);
+const review = rowOne.find((item) => item.author.includes("Kindertanz"))!;
+
+const learnings = [
+  { title: "Rhythmus im Blut", text: "Takt hören, Takt fühlen, Takt tanzen. Aus Zappeln wird Groove, ganz nebenbei wachsen Koordination und Körpergefühl." },
+  { title: "Die ersten Choreos", text: "Kleine Schrittfolgen werden zur echten Choreo. Merken, wiederholen, zeigen: Training für Körper und Köpfchen." },
+  { title: "Crew-Gefühl & Mut", text: "Zusammen üben, zusammen feiern. Niemand muss allein vortanzen, und das Selbstvertrauen wächst mit jeder Stunde." },
+];
+---
+
+<BaseLayout
+  title="HipHop Mini-Kids (6–9 Jahre) in Hannover — Tanzschule Amaro"
+  description="Hip-Hop für Kinder von 6 bis 9 Jahren in Hannover-Badenstedt: erste Grooves, kleine Gruppen, ADTV-Pädagogen und eine kostenlose Probestunde."
+>
+  <PageHero eyebrow="HipHop Mini-Kids, 6–9 Jahre" title={["Kleine Crew.", "Große Moves."]} image={heroImage} imagePosition="50% 35%">
+    Die ersten Grooves, einfache Choreos und jede Menge Energie: Hier lernt dein Kind die Basics des Streetdance, zusammen
+    statt allein vorm Bildschirm.
+    <Fragment slot="actions">
+      <Button variant="primary" {...booking("probestunde", group)}>Probestunde sichern</Button>
+      <Button variant="tertiary" href="#zeiten">Trainingszeiten</Button>
+    </Fragment>
+  </PageHero>
+
+  <section class="learnings section" aria-labelledby="learnings-heading">
+    <div class="container container--inset learnings__grid">
+      <div class="learnings__head">
+        <p class="learnings__eyebrow u-upper-200">Was dein Kind lernt</p>
+        <h2 class="learnings__title" id="learnings-heading">Mehr als nur ein paar Moves.</h2>
+      </div>
+      <ul class="learnings__list">
+        {learnings.map((item) => (
+          <li class="learnings__item">
+            <h3 class="learnings__item-title">{item.title}</h3>
+            <p class="learnings__text">{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mini-times section section--dark" id="zeiten" aria-labelledby="mini-times-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Trainingszeiten"
+        id="mini-times-heading"
+        title={["Wann tanzt", "die Mini Crew?"]}
+        lead="Zweimal pro Woche, nachmittags nach der Schule. Such dir einen Tag aus oder komm einfach zu beiden."
+      />
+      <ul class="mini-times__list">
+        {times.map((lesson) => (
+          <li>
+            <p class="mini-times__day">{DAY_NAMES[lesson.day]}</p>
+            <Slot lesson={lesson} />
+          </li>
+        ))}
+      </ul>
+      <dl class="mini-times__facts">
+        <div><dt>Preis</dt><dd>ab 39 € / Monat*</dd></div>
+        <div><dt>Probestunde</dt><dd>gratis, ganz ohne Vertrag</dd></div>
+        <div><dt>Förderung</dt><dd>Zuschuss über Krankenkasse &amp; BuT möglich</dd></div>
+      </dl>
+      <p class="mini-times__note">
+        *Platzhalter-Preis. Zeiten sind Beispielzeiten, den ganzen Plan findest du im <a href={withBase("/kursplan")}>Kursplan</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="parent section" aria-labelledby="parent-heading">
+    <div class="container container--inset">
+      <h2 class="parent__eyebrow u-upper-200" id="parent-heading">Elternstimme</h2>
+      <figure class="parent__figure">
+        <blockquote class="parent__quote">„{review.quote}“</blockquote>
+        <figcaption class="parent__author">{review.author}, Google-Bewertung</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <CtaPanel title={["Diese Woche", "wird getanzt."]} text="Termin wählen, Turnschuhe einpacken, loslegen. Die Probestunde geht auf uns.">
+    <Button variant="white" {...booking("probestunde", group)}>Probestunde sichern</Button>
+    <Button variant="tertiary" href={contact.phoneHref}>Fragen? Ruf uns an</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .learnings {
+    padding-block: clamp(4rem, 13vh, 7.5rem);
+  }
+
+  .learnings__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-10) var(--space-16);
+  }
+
+  .learnings__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .learnings__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+    text-wrap: balance;
+  }
+
+  .learnings__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .learnings__item {
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .learnings__item-title {
+    margin-bottom: var(--space-3);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.75rem, 2.8vw, var(--font-title-400-size));
+    line-height: var(--font-title-400-line);
+  }
+
+  .learnings__text {
+    max-width: 32rem;
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .mini-times__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mini-times__day {
+    margin-bottom: var(--space-3);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: var(--font-title-200-line);
+  }
+
+  .mini-times__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin-block: var(--space-10) var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .mini-times__facts dt {
+    color: var(--color-text-muted);
+  }
+
+  .mini-times__facts dd {
+    margin: var(--space-2) 0 0;
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.35em;
+  }
+
+  .mini-times__note {
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  .mini-times__note a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .parent {
+    padding-block: clamp(4rem, 13vh, 7.5rem) clamp(2rem, 6vh, 4rem);
+  }
+
+  .parent__eyebrow {
+    margin-bottom: var(--space-8);
+    color: var(--color-text-muted);
+  }
+
+  .parent__quote {
+    max-width: 24em;
+    margin: 0;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.75rem, 3.9vw, 3.5rem);
+    line-height: 1.12em;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .parent__author {
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .learnings__grid,
+    .mini-times__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .mini-times__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

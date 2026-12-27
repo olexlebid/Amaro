@@ -1,6 +1,7 @@
 ---
 // "Das Team seid Ihr." — About section. Figma node 563:3998.
 import Button from "../Button.astro";
+import { withBase } from "../../utils/with_base";
 ---
 
 <section class="about section">
@@ -32,7 +33,7 @@ import Button from "../Button.astro";
         Martin und Romeleen Priebe führen die Schule.<br />
         Beide ADTV, beide lieber im Saal als im Büro.
       </p>
-      <Button variant="primary" icon="right" href="#">Unser Team</Button>
+      <Button variant="primary" icon="right" href={withBase("/team")}>Unser Team</Button>
     </div>
   </div>
 </section>

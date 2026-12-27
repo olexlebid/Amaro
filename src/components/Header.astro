@@ -5,10 +5,9 @@
 // hamburger panel. Figma node refs: navbar unscrolled 579:300, navbar
 // scrolled 579:326.
 //
-// NOTE: internal hrefs that are still a placeholder ("#") point to pages that
-// don't exist yet (other Tanzangebot sub-pages, Stundenplan, Kontakt, Über uns
-// pages, Nimbus login...). Swap each one once its page is built — Tanzkurse
-// items carry their `href` in the data arrays below.
+// NOTE: hrefs that are still "#" need something we don't have yet: the Nimbus
+// login URL, the Spotify profile and the shop. The Probestunde buttons open
+// <BookingSheet> and fall back to the contact form without JS.
 //
 // Copy, icon assignments and the two-column split below all come straight
 // from Figma node 564:4982 (dropdown copy/type) and 516:430 (icon glyphs) —
@@ -18,6 +17,7 @@
 import Button from "./Button.astro";
 import ArrowIcon from "./icons/ArrowIcon.astro";
 import DropdownIcon from "./icons/DropdownIcon.astro";
+import { booking } from "../utils/booking";
 import { withBase } from "../utils/with_base";
 
 interface Props {
@@ -41,7 +41,7 @@ const tanzkurseCol1 = [
   },
   {
     title: "Masterclass",
-    href: "#",
+    href: "/masterclass",
     description: "Intensivtraining mit Gasttrainern, für alle mit Turnierambitionen.",
     tags: ["WhazzUp", "SunnyStars", "Soldier", "The Icons", "Drilla"],
     icon: "award",
@@ -51,31 +51,31 @@ const tanzkurseCol1 = [
 const tanzkurseCol2 = [
   {
     title: "Hochzeitstanz",
-    href: "#",
+    href: "/hochzeitstanz",
     description: "Eure erste gemeinsame Choreografie, in wenigen Wochen einstudiert, ganz ohne Lampenfieber.",
     icon: "heart",
   },
   {
     title: "Schülerkurse",
-    href: "#",
+    href: "/schuelerkurse",
     description: "Grundkurs, Bronzeball und der erste Tanz vor dem Abiball.",
     icon: "book",
   },
   {
     title: "Gesellschaftstanz",
-    href: "#",
+    href: "/gesellschaftstanz",
     description: "Standard, Latein und ein fester Abend nur für euch beide in der Woche.",
     icon: "users",
   },
 ] as const;
 
 const uberUnsItems = [
-  { label: "Amaro Team", icon: "smile" },
-  { label: "FAQs", icon: "info" },
-  { label: "Mediathek", icon: "film" },
-  { label: "Spotify Playlists", icon: "music" },
-  { label: "Feiern bei uns", icon: "gift" },
-  { label: "Amaro Shop", icon: "package" },
+  { label: "Amaro Team", href: "/team", icon: "smile" },
+  { label: "FAQs", href: "/faq", icon: "info" },
+  { label: "Mediathek", href: "/mediathek", icon: "film" },
+  { label: "Spotify Playlists", href: "#", icon: "music" },
+  { label: "Feiern bei uns", href: "/eventlocation", icon: "gift" },
+  { label: "Amaro Shop", href: "#", icon: "package" },
 ] as const;
 ---
 
@@ -108,7 +108,7 @@ const uberUnsItems = [
             </svg>
           </button>
         </li>
-        <li class="header__item"><a class="header__link" href="#">Stundenplan</a></li>
+        <li class="header__item"><a class="header__link" href={withBase("/kursplan")}>Stundenplan</a></li>
         <li class="header__item">
           <button
             class="header__link"
@@ -123,20 +123,19 @@ const uberUnsItems = [
             </svg>
           </button>
         </li>
-        <li class="header__item"><a class="header__link" href="#">Kontakt</a></li>
+        <li class="header__item"><a class="header__link" href={withBase("/kontakt")}>Kontakt</a></li>
       </ul>
 
       <div class="header__cta">
         <a class="header__login" href="#">Login</a>
-        <a class="header__cta-button" href="#">
-          <!-- TODO: Nimbus Cloud -->
+        <a class="header__cta-button" {...booking("probestunde")}>
           Probestunde
         </a>
       </div>
       <!-- Tanzkurse mega-menu -->
       <div class="header__dropdown" id="dropdown-tanzkurse" data-dropdown-panel="tanzkurse" hidden>
         <div class="header__dropdown-inner">
-          <p class="header__dropdown-title header__dropdown-title--eyebrow">Unsere Tanzangebot</p>
+          <p class="header__dropdown-title header__dropdown-title--eyebrow">Unser Tanzangebot</p>
           <div class="tanzkurse-grid">
             <div class="tanzkurse-col">
               {tanzkurseCol1.map((item) => (
@@ -189,7 +188,7 @@ const uberUnsItems = [
           <ul class="ueberuns-grid">
             {uberUnsItems.map((item) => (
               <li>
-                <a class="ueberuns-item" href="#">
+                <a class="ueberuns-item" href={withBase(item.href)}>
                   <span class="ueberuns-item__badge" aria-hidden="true"><DropdownIcon name={item.icon} /></span>
                   <span class="ueberuns-item__label">{item.label}</span>
                   <span class="ueberuns-item__arrow-wrap">
@@ -238,7 +237,7 @@ const uberUnsItems = [
             </ul>
           </details>
         </li>
-        <li><a href="#">Stundenplan</a></li>
+        <li><a href={withBase("/kursplan")}>Stundenplan</a></li>
         <li>
           <details class="mobile-panel__group">
             <summary>
@@ -249,15 +248,15 @@ const uberUnsItems = [
             </summary>
             <ul>
               {uberUnsItems.map((item) => (
-                <li><a href="#">{item.label}</a></li>
+                <li><a href={withBase(item.href)}>{item.label}</a></li>
               ))}
             </ul>
           </details>
         </li>
-        <li><a href="#">Kontakt</a></li>
+        <li><a href={withBase("/kontakt")}>Kontakt</a></li>
         <li><a href="#">Login</a></li>
       </ul>
-      <Button variant="primary" icon="none" href="#" fullWidth class="mobile-panel__cta">Probestunde buchen</Button>
+      <Button variant="primary" icon="none" {...booking("probestunde")} fullWidth class="mobile-panel__cta">Probestunde buchen</Button>
     </div>
   </div>
 </header>
@@ -381,6 +380,11 @@ const uberUnsItems = [
     // Block the page behind from scrolling while the panel is open — the
     // panel itself still scrolls internally (see its own max-height/overflow).
     document.documentElement.classList.add("has-mobile-menu");
+  });
+
+  // Same-page targets (booking sheet, #anfrage) would otherwise open behind the menu.
+  mobilePanel?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) closeMobileMenu();
   });
 
   // Tapping the dimmed backdrop closes the menu, same as tapping the burger again.

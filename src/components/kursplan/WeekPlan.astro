@@ -1,0 +1,246 @@
+---
+// Weekly timetable: seven day columns, filtered by age group and weekday. The
+// empty state is part of the design (a combination can have no lesson).
+import Button from "../Button.astro";
+import Slot from "../shared/Slot.astro";
+import { AGE_FILTERS, DAY_NAMES, lessons, type Day } from "../../data/example_schedule";
+
+const days = Object.entries(DAY_NAMES) as [Day, string][];
+---
+
+<section class="week section" aria-labelledby="week-heading" data-week>
+  <div class="container">
+    <h2 class="u-visually-hidden" id="week-heading">Wochenplan</h2>
+    <div class="week__filters">
+      <div class="week__filter" role="group" aria-label="Nach Gruppe filtern">
+        <button class="filter-pill" type="button" data-week-age="all" aria-pressed="true">Alle Gruppen</button>
+        {AGE_FILTERS.map((filter) => (
+          <button class="filter-pill" type="button" data-week-age={filter.value} aria-pressed="false">{filter.label}</button>
+        ))}
+      </div>
+      <div class="week__filter" role="group" aria-label="Nach Wochentag filtern">
+        <button class="filter-pill" type="button" data-week-day="all" aria-pressed="true">Alle Tage</button>
+        {days.map(([key, name]) => (
+          <button class="filter-pill week__day-pill" type="button" data-week-day={key} aria-pressed="false" aria-label={name}>{name.slice(0, 2)}</button>
+        ))}
+      </div>
+    </div>
+    <p class="week__status" role="status" data-week-status>{lessons.length} Kurse pro Woche</p>
+
+    <div class="week__grid" data-week-grid>
+      {days.map(([key, name]) => (
+        <div class:list={["week__column", !lessons.some((lesson) => lesson.day === key) && "is-free"]} data-week-column={key}>
+          <h3 class="week__day">{name}</h3>
+          <div class="week__slots">
+            {lessons.filter((lesson) => lesson.day === key).map((lesson) => <Slot lesson={lesson} />)}
+            <p class="week__free" data-week-free hidden={lessons.some((lesson) => lesson.day === key)}>Kein Gruppenkurs</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="week__empty" data-week-empty hidden>
+      <h3 class="week__empty-title">Hier tanzt gerade niemand.</h3>
+      <p class="week__empty-text">
+        Für diese Kombination gibt es gerade keinen Kurs. Setz die Filter zurück und sieh dir die ganze Woche an.
+      </p>
+      <Button variant="secondary" icon="none" data-week-reset>Filter zurücksetzen</Button>
+    </div>
+
+    <p class="week__note">
+      Alle Zeiten sind Beispielzeiten, der Live-Plan folgt. Crew-Gruppen nach Einladung bzw. Casting.
+    </p>
+  </div>
+</section>
+
+<script>
+  // Filters the week. Slots that stay glide to their new place (GSAP Flip), so
+  // it stays clear which lesson went where.
+  import gsap from "gsap";
+  import { Flip } from "gsap/Flip";
+  gsap.registerPlugin(Flip);
+
+  const root = document.querySelector<HTMLElement>("[data-week]");
+  if (root) {
+    const ageButtons = root.querySelectorAll<HTMLButtonElement>("[data-week-age]");
+    const dayButtons = root.querySelectorAll<HTMLButtonElement>("[data-week-day]");
+    const slots = Array.from(root.querySelectorAll<HTMLElement>("[data-slot-audience]"));
+    const columns = root.querySelectorAll<HTMLElement>("[data-week-column]");
+    const grid = root.querySelector<HTMLElement>("[data-week-grid]")!;
+    const empty = root.querySelector<HTMLElement>("[data-week-empty]")!;
+    const status = root.querySelector<HTMLElement>("[data-week-status]")!;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let age = "all";
+    let day = "all";
+
+    const apply = () => {
+      const state = reducedMotion.matches ? null : Flip.getState(slots);
+      let visible = 0;
+      slots.forEach((slot) => {
+        const show = (age === "all" || slot.dataset.slotAudience === age) && (day === "all" || slot.dataset.slotDay === day);
+        slot.hidden = !show;
+        if (show) visible += 1;
+      });
+      columns.forEach((column) => {
+        const hasSlots = slots.some((slot) => !slot.hidden && column.contains(slot));
+        column.querySelector<HTMLElement>("[data-week-free]")!.hidden = hasSlots;
+        column.hidden = day !== "all" && column.dataset.weekColumn !== day;
+        // On narrow screens the columns stack, so days without a hit only cost scrolling.
+        column.classList.toggle("is-free", !hasSlots);
+      });
+      grid.classList.toggle("week__grid--single", day !== "all");
+      grid.hidden = visible === 0;
+      empty.hidden = visible > 0;
+      status.textContent = visible === 1 ? "1 Kurs pro Woche" : `${visible} Kurse pro Woche`;
+      ageButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.weekAge === age)));
+      dayButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.weekDay === day)));
+      if (state) {
+        Flip.from(state, {
+          duration: 0.45,
+          ease: "power3.out",
+          onEnter: (elements) => gsap.fromTo(elements, { opacity: 0 }, { opacity: 1, duration: 0.3 }),
+        });
+      }
+    };
+
+    ageButtons.forEach((button) => button.addEventListener("click", () => ((age = button.dataset.weekAge!), apply())));
+    dayButtons.forEach((button) => button.addEventListener("click", () => ((day = button.dataset.weekDay!), apply())));
+    root.querySelector("[data-week-reset]")?.addEventListener("click", () => {
+      age = "all";
+      day = "all";
+      apply();
+      ageButtons[0].focus();
+    });
+  }
+</script>
+
+<style>
+  .week {
+    padding-top: 0;
+  }
+
+  .week__filters {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+
+  .week__filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .week__status {
+    margin-block: var(--space-6) var(--space-10);
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .week__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .week__grid--single {
+    grid-template-columns: minmax(0, 28rem);
+    justify-content: center;
+  }
+
+  .week__grid[hidden],
+  .week__empty[hidden],
+  .week__column[hidden],
+  .week__free[hidden],
+  .week :global(.slot[hidden]) {
+    display: none;
+  }
+
+  .week__day {
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 2px solid var(--color-grey-900);
+    font-weight: var(--font-title-weight);
+    font-size: 1.125rem;
+  }
+
+  .week__slots {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .week__free {
+    padding-block: var(--space-3);
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  .week__empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-16);
+    border-block: 1px solid var(--color-line);
+    text-align: center;
+  }
+
+  .week__empty-title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2rem, 4.2vw, 3.75rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .week__empty-text {
+    max-width: 30rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .week__note {
+    margin-top: var(--space-10);
+    text-align: center;
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 1100px) {
+    .week__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .week__grid--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .week__slots {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    }
+
+    .week__column.is-free {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .week__filters {
+      justify-items: start;
+    }
+
+    .week__filter {
+      justify-content: flex-start;
+    }
+
+    .week__day-pill {
+      min-width: 44px;
+      padding-inline: var(--space-3);
+    }
+
+    .week__status {
+      text-align: left;
+      margin-block: var(--space-6);
+    }
+  }
+</style>

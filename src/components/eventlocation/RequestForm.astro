@@ -1,0 +1,153 @@
+---
+// Availability request for the hall: date, occasion, guests, contact, extras.
+import Button from "../Button.astro";
+import FormStatus from "../shared/FormStatus.astro";
+import StepList from "../shared/StepList.astro";
+import { contact } from "../../data/contact";
+import { withBase } from "../../utils/with_base";
+
+const steps = [
+  { title: "Anfrage senden", text: "Datum, Anlass, Gäste. Mehr brauchen wir nicht." },
+  { title: "Angebot erhalten", text: "Individuell gerechnet, ohne Pauschal-Überraschungen." },
+  { title: "Saal besichtigen", text: "Kommt vorbei und stellt euch euer Fest schon mal vor." },
+];
+const occasions = ["Hochzeit", "Geburtstag", "JGA", "Firmenfeier", "Sonstiges"];
+const extras = ["DJ", "Barservice", "Tanz-Workshop"];
+---
+
+<section class="hall-request section section--tint" id="anfrage-saal" aria-labelledby="hall-request-heading">
+  <div class="container container--inset hall-request__grid">
+    <div>
+      <p class="hall-request__eyebrow u-upper-200">Anfrage</p>
+      <h2 class="hall-request__title" id="hall-request-heading">Verfügbarkeit in 2 Minuten prüfen.</h2>
+      <p class="hall-request__lead">Kein Anruf nötig. Sagt uns, was ihr plant, und wir melden uns mit einem Angebot.</p>
+      <StepList steps={steps} />
+      <p class="hall-request__phone">Lieber persönlich? <a href={contact.phoneHref}>{contact.phone}</a></p>
+    </div>
+
+    <form class="form-card hall-request__form" data-request-form aria-labelledby="hall-form-title">
+      <div class="hall-request__fields" data-form-body>
+        <h3 class="form-card__title" id="hall-form-title">Eure Anfrage</h3>
+        <fieldset class="choice-group">
+          <legend class="choice-group__legend">Art der Veranstaltung</legend>
+          <div class="choice-group__options">
+            {occasions.map((occasion, index) => (
+              <label class="choice">
+                <input class="choice__input" type="radio" name="anlass" value={occasion} checked={index === 0} />
+                <span class="choice__label">{occasion}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="form-card__row">
+          <div class="field">
+            <label class="field__label" for="hall-date">Wunschdatum</label>
+            <input class="field__control" id="hall-date" name="datum" type="date" required />
+            <p class="field__error" id="hall-date-error">Bitte wählt ein Datum.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="hall-guests">Anzahl der Gäste</label>
+            <input class="field__control" id="hall-guests" name="gaeste" type="number" inputmode="numeric" min="1" max="120" placeholder="z. B. 80" required />
+            <p class="field__error" id="hall-guests-error">Bitte gebt eine Zahl bis 120 ein.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="hall-name">Name</label>
+          <input class="field__control" id="hall-name" name="name" autocomplete="name" required />
+          <p class="field__error" id="hall-name-error">Bitte gebt euren Namen ein.</p>
+        </div>
+        <div class="form-card__row">
+          <div class="field">
+            <label class="field__label" for="hall-mail">E-Mail</label>
+            <input class="field__control" id="hall-mail" name="email" type="email" autocomplete="email" required />
+            <p class="field__help">Hierhin schicken wir euer Angebot.</p>
+            <p class="field__error" id="hall-mail-error">Bitte gebt eine gültige E-Mail-Adresse ein.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="hall-phone">Telefon</label>
+            <input class="field__control" id="hall-phone" name="telefon" type="tel" autocomplete="tel" pattern="[0-9 +()\/\-]{7,}" required />
+            <p class="field__error" id="hall-phone-error">Die Nummer scheint unvollständig zu sein.</p>
+          </div>
+        </div>
+        <fieldset class="choice-group">
+          <legend class="choice-group__legend">Zusatzoptionen</legend>
+          <div class="choice-group__options">
+            {extras.map((extra) => (
+              <label class="choice">
+                <input class="choice__input" type="checkbox" name="extras" value={extra} />
+                <span class="choice__label">{extra}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p class="form-card__note">Mit dem Absenden akzeptiert ihr unsere <a href={withBase("/datenschutz")}>Datenschutzhinweise</a>.</p>
+        <Button variant="primary" type="submit">Verfügbarkeit prüfen</Button>
+      </div>
+      <FormStatus title="Danke! Eure Anfrage ist da." text="Wir melden uns mit einem Angebot." />
+    </form>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/request_form";
+</script>
+
+<style>
+  .hall-request__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+
+  .hall-request__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .hall-request__title {
+    margin-bottom: var(--space-6);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .hall-request__lead {
+    margin-bottom: var(--space-10);
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .hall-request__phone {
+    margin-top: var(--space-10);
+  }
+
+  .hall-request__phone a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hall-request__form {
+    background: var(--color-grey-100);
+  }
+
+  .hall-request__fields {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+  }
+
+  .hall-request__fields > :global(*:not(.button)) {
+    width: 100%;
+  }
+
+  @media (max-width: 1000px) {
+    .hall-request__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+// Short list with green check marks, one colour per surface (cream / dark).
+import Icon from "../icons/Icon.astro";
+
+interface Props {
+  items: string[];
+}
+---
+
+<ul class="check-list">
+  {Astro.props.items.map((item) => (
+    <li class="check-list__item"><Icon name="check" size={20} class="check-list__icon" />{item}</li>
+  ))}
+</ul>
+
+<style>
+  .check-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .check-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .check-list__item :global(.check-list__icon) {
+    flex-shrink: 0;
+    color: var(--color-green-500);
+  }
+</style>

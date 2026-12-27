@@ -5,6 +5,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Button from "../../components/Button.astro";
 import { getCollection, render } from "astro:content";
 import { Picture } from "astro:assets";
+import { booking } from "../../utils/booking";
 
 const WORDS_PER_MINUTE = 200;
 
@@ -59,7 +60,7 @@ const pageDescription = entry.data.metaDescription || entry.data.excerpt;
     </div>
 
     <div class="container article__cta">
-      <Button variant="primary" icon="right" href="#">Kostenlose Probestunde sichern</Button>
+      <Button variant="primary" icon="right" {...booking("probestunde")}>Kostenlose Probestunde sichern</Button>
     </div>
   </article>
 </BaseLayout>

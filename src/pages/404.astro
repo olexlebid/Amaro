@@ -1,0 +1,96 @@
+---
+// 404 — served automatically by GitHub Pages and Netlify.
+import { Picture } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import dancer from "../assets/not_found_dancer.webp";
+import { withBase } from "../utils/with_base";
+---
+
+<BaseLayout title="Seite nicht gefunden — Tanzschule Amaro" description="Diese Seite gibt es nicht (mehr)." headerSurface="light" noindex>
+  <section class="not-found section">
+    <div class="container not-found__grid">
+      <div class="not-found__dancer">
+        <Picture src={dancer} alt="" width={463} formats={["avif", "webp"]} fallbackFormat="webp" loading="eager" />
+      </div>
+      <div class="not-found__copy">
+        <h1 class="not-found__title">Aus dem Takt gekommen.</h1>
+        <p class="not-found__text">Diese Seite gibt es nicht (mehr). Zurück auf die Tanzfläche?</p>
+        <div class="not-found__actions">
+          <Button variant="primary" href={withBase("/")}>Zur Startseite</Button>
+          <Button variant="tertiary" href={withBase("/kursplan")}>Kursplan ansehen</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    align-items: end;
+    min-height: 100svh;
+    padding-top: 7rem;
+    overflow: hidden;
+  }
+
+  .not-found__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    width: 100%;
+  }
+
+  .not-found__dancer {
+    position: relative;
+    justify-self: center;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .not-found__dancer :global(img) {
+    width: auto;
+    height: min(66vh, 40rem);
+  }
+
+  .not-found__copy {
+    position: relative;
+  }
+
+  .not-found__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.75rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+    text-wrap: balance;
+  }
+
+  .not-found__text {
+    margin-block: var(--space-5) var(--space-8);
+    font-size: var(--font-body-400-size);
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  @media (max-width: 900px) {
+    .not-found__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .not-found__dancer {
+      order: 2;
+    }
+
+    .not-found__dancer :global(img) {
+      height: 46vh;
+    }
+  }
+</style>

@@ -1,0 +1,131 @@
+---
+// General request form. Also the no-JS target of every booking button (#anfrage).
+import Button from "../Button.astro";
+import FormStatus from "../shared/FormStatus.astro";
+import StepList from "../shared/StepList.astro";
+import { withBase } from "../../utils/with_base";
+
+const topics = ["Kindertanz & Hip-Hop", "Schülerkurs", "Gesellschaftstanz", "Hochzeitstanz", "Masterclass & Teams", "Den Saal mieten", "Andere Frage"];
+const steps = [
+  { title: "Anliegen wählen", text: "Kindertanz, Paartanz, Hochzeit, Saal oder etwas ganz anderes." },
+  { title: "Kontakt angeben", text: "Name, E-Mail und wenn du magst eine Nummer für den Rückruf." },
+  { title: "Abschicken", text: "Wir melden uns in der Regel innerhalb weniger Werktage." },
+];
+---
+
+<section class="request section section--tint" id="anfrage" aria-labelledby="request-heading">
+  <div class="container container--inset request__grid">
+    <div>
+      <p class="request__eyebrow u-upper-200">Anfrage</p>
+      <h2 class="request__title" id="request-heading">Drei Schritte. Eine Antwort.</h2>
+      <p class="request__lead">
+        Sag uns kurz, worum es geht, und wir melden uns persönlich bei dir. Kein Callcenter, kein Ticket, sondern das
+        Amaro-Team.
+      </p>
+      <StepList steps={steps} />
+    </div>
+
+    <form class="form-card request__form" data-request-form aria-labelledby="request-form-title">
+      <div class="request__fields" data-form-body>
+        <h3 class="form-card__title" id="request-form-title">Deine Anfrage</h3>
+        <fieldset class="choice-group">
+          <legend class="choice-group__legend">Worum geht es?</legend>
+          <div class="choice-group__options">
+            {topics.map((topic, index) => (
+              <label class="choice">
+                <input class="choice__input" type="radio" name="anliegen" value={topic} checked={index === 0} />
+                <span class="choice__label">{topic}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="field__label" for="request-name">Name</label>
+          <input class="field__control" id="request-name" name="name" autocomplete="name" required />
+          <p class="field__error" id="request-name-error">Bitte gib deinen Namen ein.</p>
+        </div>
+        <div class="form-card__row">
+          <div class="field">
+            <label class="field__label" for="request-mail">E-Mail</label>
+            <input class="field__control" id="request-mail" name="email" type="email" autocomplete="email" required />
+            <p class="field__error" id="request-mail-error">Bitte gib eine gültige E-Mail-Adresse ein.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="request-phone">Telefon <span class="field__optional">(optional)</span></label>
+            <input class="field__control" id="request-phone" name="telefon" type="tel" autocomplete="tel" pattern="[0-9 +()\/\-]{7,}" />
+            <p class="field__error" id="request-phone-error">Die Nummer wirkt zu kurz.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="request-message">Nachricht <span class="field__optional">(optional)</span></label>
+          <textarea class="field__control field__control--textarea" id="request-message" name="nachricht" rows="4" placeholder="Z. B. Alter des Kindes oder Wunschtag"></textarea>
+        </div>
+        <div class="field field--check">
+          <input class="field__checkbox" id="request-consent" name="einwilligung" type="checkbox" required />
+          <div>
+            <label class="field__check-label" for="request-consent">
+              Ich habe die <a href={withBase("/datenschutz")}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Daten einverstanden.
+            </label>
+            <p class="field__error" id="request-consent-error">Bitte bestätige den Datenschutz.</p>
+          </div>
+        </div>
+        <Button variant="primary" type="submit">Anfrage senden</Button>
+      </div>
+      <FormStatus title="Danke! Alles ist da." text="Wir melden uns in der Regel innerhalb weniger Werktage persönlich bei dir." />
+    </form>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/request_form";
+</script>
+
+<style>
+  .request__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+
+  .request__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .request__title {
+    margin-bottom: var(--space-6);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .request__lead {
+    margin-bottom: var(--space-10);
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .request__form {
+    background: var(--color-grey-100);
+  }
+
+  .request__fields {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+  }
+
+  .request__fields > :global(*:not(.button)) {
+    width: 100%;
+  }
+
+  @media (max-width: 1000px) {
+    .request__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

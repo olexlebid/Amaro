@@ -1,6 +1,7 @@
 ---
 // FAQ section — static Q&A list (no accordion in the Figma design). Node 563:3977.
 import Button from "../Button.astro";
+import { withBase } from "../../utils/with_base";
 
 const faqs = [
   {
@@ -31,7 +32,7 @@ const faqs = [
     <div class="faq__intro">
       <p class="faq__eyebrow u-upper-200">FAQs</p>
       <h2 class="faq__heading">Häufige Fragen</h2>
-      <Button class="faq__cta faq__cta--top" variant="primary" icon="right" href="#">Weitere Fragen</Button>
+      <Button class="faq__cta faq__cta--top" variant="primary" icon="right" href={withBase("/faq")}>Weitere Fragen</Button>
     </div>
 
     <dl class="faq__list">
@@ -43,7 +44,7 @@ const faqs = [
       ))}
     </dl>
 
-    <Button class="faq__cta faq__cta--bottom" variant="primary" icon="right" href="#">Weitere Fragen</Button>
+    <Button class="faq__cta faq__cta--bottom" variant="primary" icon="right" href={withBase("/faq")}>Weitere Fragen</Button>
   </div>
 </section>
 

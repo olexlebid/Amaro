@@ -1,0 +1,71 @@
+---
+// Section opener used on every sub-page: uppercase eyebrow, large H2 and an
+// optional lead in the right column (pattern of the approved "Die Gruppen" head).
+interface Props {
+  eyebrow?: string;
+  // One entry per line.
+  title: string[];
+  id?: string;
+  lead?: string;
+}
+
+const { eyebrow, title, id, lead } = Astro.props;
+---
+
+<header class:list={["section-head", !lead && "section-head--single"]}>
+  <div>
+    {eyebrow && <p class="section-head__eyebrow u-upper-200">{eyebrow}</p>}
+    <h2 class="section-head__title" id={id}>
+      {title.map((line) => <span class="section-head__line">{line}{" "}</span>)}
+    </h2>
+  </div>
+  {lead && <p class="section-head__lead">{lead}</p>}
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    gap: var(--space-6) var(--space-10);
+    align-items: end;
+    margin-bottom: clamp(var(--space-10), 5vw, var(--space-19));
+  }
+
+  .section-head--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-head__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .section-head__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .section-head__line {
+    display: block;
+  }
+
+  .section-head__lead {
+    font-size: var(--font-body-400-size);
+    line-height: 1.3em;
+    text-wrap: pretty;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .section-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-head__lead {
+      font-size: 1.125rem;
+    }
+  }
+</style>

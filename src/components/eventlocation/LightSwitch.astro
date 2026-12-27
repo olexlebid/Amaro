@@ -1,0 +1,103 @@
+---
+// Lets visitors switch the hall in the hero between daylight, evening and club
+// light. Pure CSS filters on the hero photo plus one tint layer; the evening
+// state is the untouched photo, so nothing breaks without JS (buttons stay hidden).
+const modes = [
+  { value: "day", label: "Tageslicht" },
+  { value: "evening", label: "Abendstimmung" },
+  { value: "club", label: "Clubbeleuchtung" },
+];
+---
+
+<div class="light-switch" data-light-switch hidden>
+  <div class="container container--inset">
+    <div class="light-switch__group" role="group" aria-label="Lichtstimmung im Saal wählen">
+      {modes.map((mode) => (
+        <button class="light-switch__button" type="button" data-light={mode.value} aria-pressed={mode.value === "evening"}>
+          {mode.label}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sets data-light-mode on the hero; the CSS below does the rest.
+  const root = document.querySelector<HTMLElement>("[data-light-switch]");
+  const hero = root?.closest<HTMLElement>("[data-page-hero]");
+  if (root && hero) {
+    root.hidden = false;
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-light]");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        hero.dataset.lightMode = button.dataset.light;
+        buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      });
+    });
+  }
+</script>
+
+<style>
+  .light-switch {
+    position: absolute;
+    z-index: 1;
+    top: clamp(6.5rem, 15vh, 9rem);
+    left: 0;
+    right: 0;
+  }
+
+  .light-switch[hidden] {
+    display: none;
+  }
+
+  .light-switch__group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: 32px;
+    background: color-mix(in srgb, var(--color-grey-950) 60%, transparent);
+  }
+
+  .light-switch__button {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-5);
+    border-radius: 32px;
+    font-weight: 700;
+    color: var(--color-grey-50);
+  }
+
+  .light-switch__button[aria-pressed="true"] {
+    background: var(--color-grey-50);
+    color: var(--color-grey-900);
+  }
+
+  .light-switch__button:focus-visible {
+    outline-color: var(--color-focus-on-dark);
+  }
+
+  :global([data-page-hero] .page-hero__media img) {
+    transition: filter 0.8s ease;
+  }
+
+  :global([data-light-mode="day"] .page-hero__media img) {
+    filter: brightness(1.35) saturate(0.7) hue-rotate(-6deg);
+  }
+
+  :global([data-light-mode="club"] .page-hero__media img) {
+    filter: saturate(1.7) hue-rotate(105deg) contrast(1.15);
+  }
+
+  @media (max-width: 900px) {
+    /* In flow above the headline, so it can never cover it. */
+    .light-switch {
+      position: absolute;
+      top: 6rem;
+    }
+
+    .light-switch__button {
+      padding-inline: var(--space-3);
+      font-size: var(--font-body-100-size);
+    }
+  }
+</style>

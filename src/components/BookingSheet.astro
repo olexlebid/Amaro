@@ -1,7 +1,7 @@
 ---
-// Right-hand side sheet with a booking / trial-lesson request form. One
-// instance per page; any element with `data-booking-trigger` opens it:
-//   data-booking-kind="anmelden" | "probestunde"
+// Right-hand side sheet with a booking / trial-lesson request form. Rendered
+// once in BaseLayout (use `booking()` from src/utils/booking.ts); any element with `data-booking-trigger` opens it:
+//   data-booking-kind="anmelden" | "probestunde" | "termin" | "casting" | "ticket"
 //   data-booking-group="HipHop Kids"          (shown in the header, sent as `group`)
 //   data-booking-details="9-12 Jahren · Mo. 15:30"
 //
@@ -15,6 +15,7 @@
 // integration (embed vs. link) is decided.
 import CloseIcon from "./icons/CloseIcon.astro";
 import Button from "./Button.astro";
+import { withBase } from "../utils/with_base";
 ---
 
 <dialog class="booking-sheet" id="booking-sheet" aria-labelledby="booking-sheet-title" data-booking-sheet data-lenis-prevent>
@@ -66,7 +67,7 @@ import Button from "./Button.astro";
         <div class="field field--check">
           <input class="field__checkbox" id="booking-consent" name="einwilligung" type="checkbox" required />
           <label class="field__check-label" for="booking-consent">
-            Ich habe die <a href="#">Datenschutzerklärung</a> gelesen und bin damit einverstanden, dass die Tanzschule
+            Ich habe die <a href={withBase("/datenschutz")}>Datenschutzerklärung</a> gelesen und bin damit einverstanden, dass die Tanzschule
             Amaro mich zu dieser Anfrage kontaktiert.
           </label>
         </div>
@@ -208,86 +209,6 @@ import Button from "./Button.astro";
     gap: var(--space-5);
   }
 
-  /* --- Form controls, shadcn-style (label above, 8px gap, rounded input) --- */
-  .field {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .field__label {
-    font-weight: 700;
-    font-size: var(--font-body-100-size);
-    line-height: 1;
-  }
-
-  .field__optional {
-    font-weight: var(--font-body-weight);
-    color: var(--color-text-muted-on-grey);
-  }
-
-  .field__control {
-    width: 100%;
-    height: 44px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--color-grey-600);
-    border-radius: 8px;
-    background: var(--color-grey-50);
-    font: inherit;
-    font-size: var(--font-body-200-size);
-    color: var(--color-text);
-    box-shadow: 0 1px 2px var(--color-grey-5p);
-  }
-
-  .field__control--textarea {
-    height: auto;
-    min-height: 88px;
-    padding-block: var(--space-3);
-    resize: vertical;
-  }
-
-  .field__control::placeholder {
-    color: var(--color-text-muted);
-  }
-
-  /* Native checkbox restyled: 18px square, green when checked, white tick. */
-  .field--check {
-    grid-template-columns: auto 1fr;
-    align-items: start;
-    gap: var(--space-3);
-  }
-
-  .field__checkbox {
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    margin: 2px 0 0;
-    border: 1px solid var(--color-grey-600);
-    border-radius: 4px;
-    background: var(--color-grey-50);
-    cursor: pointer;
-  }
-
-  .field__checkbox:checked {
-    border-color: var(--color-green-600);
-    background-color: var(--color-green-600);
-    /* Inline SVG tick (white, 1.6 stroke like the project's other glyphs). */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-position: center;
-    background-repeat: no-repeat;
-  }
-
-  .field__check-label {
-    font-size: var(--font-body-100-size);
-    line-height: 1.4;
-    color: var(--color-text-muted-on-grey);
-  }
-
-  .field__check-label a {
-    color: var(--color-text);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
   .booking-sheet :global(.booking-sheet__submit) {
     margin-top: var(--space-2);
   }
@@ -350,10 +271,26 @@ import Button from "./Button.astro";
         description: "Probier die Gruppe in Ruhe aus. Hinterlass uns deine Daten, dann finden wir einen Termin.",
         submit: "Probestunde anfragen",
       },
+      termin: {
+        title: "Termin anfragen",
+        description: "Nennt uns euren Wunschtermin. Wir melden uns mit freien Zeiten.",
+        submit: "Termin anfragen",
+      },
+      casting: {
+        title: "Fürs Team bewerben",
+        description: "Zwei Sätze zu dir reichen. Wir melden uns mit dem nächsten Casting-Termin.",
+        submit: "Bewerbung senden",
+      },
+      ticket: {
+        title: "Ticket sichern",
+        description: "Hinterlass uns deine Daten. Wir melden uns, sobald der Termin feststeht.",
+        submit: "Ticket anfragen",
+      },
     } as const;
 
     const open = (trigger: HTMLElement) => {
-      const kind = trigger.dataset.bookingKind === "probestunde" ? "probestunde" : "anmelden";
+      const requested = trigger.dataset.bookingKind ?? "";
+      const kind = requested in copy ? (requested as keyof typeof copy) : "anmelden";
       const group = trigger.dataset.bookingGroup ?? "";
       const details = trigger.dataset.bookingDetails ?? "";
 
@@ -388,7 +325,10 @@ import Button from "./Button.astro";
 
     document.addEventListener("click", (event) => {
       const trigger = (event.target as Element).closest<HTMLElement>("[data-booking-trigger]");
-      if (trigger) open(trigger);
+      if (!trigger) return;
+      // Triggers may be links (no-JS fallback to the contact form).
+      event.preventDefault();
+      open(trigger);
     });
 
     sheet.querySelectorAll("[data-booking-close]").forEach((el) => el.addEventListener("click", close));

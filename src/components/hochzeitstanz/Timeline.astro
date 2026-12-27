@@ -1,0 +1,138 @@
+---
+// Countdown to the wedding: five stops on one line that draws itself with the
+// scroll ([data-draw], see page_motion.ts). Horizontal on desktop, vertical on mobile.
+import SectionHead from "../shared/SectionHead.astro";
+
+const stops = [
+  { when: "12 Wochen vorher", title: "Song finden", text: "Bringt zwei, drei Favoriten mit. Wir sagen euch ehrlich, welcher sich gut tanzen lässt." },
+  { when: "10 Wochen vorher", title: "Erste Stunde", text: "Grundschritt, Haltung, erste Drehung. Spätestens jetzt lacht ihr zusammen." },
+  { when: "6 Wochen vorher", title: "Die Choreo steht", text: "Eure Figuren sitzen. Wir schneiden den Song passgenau auf die Choreo." },
+  { when: "1 Woche vorher", title: "Generalprobe", text: "Einmal in Hochzeitsschuhen, beim langen Kleid mit Übungsrock. Dann sitzt jede Sekunde." },
+  { when: "Der große Tag", title: "Euer erster Tanz", text: "Alle Augen auf euch, und ihr wisst genau, was ihr tut." },
+];
+---
+
+<section class="timeline section section--dark" aria-labelledby="timeline-heading">
+  <div class="container container--inset">
+    <SectionHead
+      eyebrow="Countdown bis zur Hochzeit"
+      id="timeline-heading"
+      title={["Drei Monate?", "Reicht locker."]}
+      lead="Ideal sind zwei bis drei Monate vor der Hochzeit. Aber auch vier Wochen reichen für den Crashkurs oder das Paket. Später Anfang ist besser als kein Anfang."
+    />
+    <div class="timeline__body">
+      <span class="timeline__track" aria-hidden="true"><span class="timeline__line" data-draw></span></span>
+      <ol class="timeline__list">
+        {stops.map((stop) => (
+          <li class="timeline__stop">
+            <p class="timeline__when">{stop.when}</p>
+            <h3 class="timeline__title">{stop.title}</h3>
+            <p class="timeline__text">{stop.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline__body {
+    position: relative;
+  }
+
+  .timeline__track {
+    position: absolute;
+    top: 9px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-line);
+  }
+
+  .timeline__line {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--color-green-400);
+    transform-origin: 0 0;
+  }
+
+  .timeline__list {
+    display: grid;
+    /* The wedding day itself gets the widest column. */
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr);
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline__stop {
+    position: relative;
+    padding-top: var(--space-16);
+  }
+
+  .timeline__stop::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border: 5px solid var(--color-grey-900);
+    border-radius: 50%;
+    background: var(--color-green-400);
+    box-shadow: 0 0 0 2px var(--color-green-400);
+  }
+
+  .timeline__stop:last-child::before {
+    background: var(--color-orange-500);
+    box-shadow: 0 0 0 2px var(--color-orange-500);
+  }
+
+  .timeline__when {
+    margin-bottom: var(--space-3);
+    color: var(--color-green-300);
+  }
+
+  .timeline__stop:last-child .timeline__when {
+    color: var(--color-orange-500);
+  }
+
+  .timeline__title {
+    margin-bottom: var(--space-3);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .timeline__stop:last-child .timeline__title {
+    font-size: var(--font-title-400-size);
+    line-height: 1em;
+  }
+
+  .timeline__text {
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .timeline__track {
+      top: 0;
+      bottom: 0;
+      left: 9px;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+
+    .timeline__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+
+    .timeline__stop {
+      padding: 0 0 0 var(--space-10);
+    }
+  }
+</style>

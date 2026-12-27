@@ -1,0 +1,233 @@
+---
+// Schülerkurse — hero → ball story → diploma → events → info for parents → FAQ → CTA.
+// Copy from the redesign draft (amaro-v2), layout on the main design system.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import InstagramIcon from "../components/icons/InstagramIcon.astro";
+import PageHero from "../components/shared/PageHero.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import PriceCards from "../components/shared/PriceCards.astro";
+import FaqSection from "../components/shared/FaqSection.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import BallStory from "../components/schuelerkurse/BallStory.astro";
+import Diploma from "../components/schuelerkurse/Diploma.astro";
+import heroImage from "../assets/schuelerkurse/hero_discofox.jpg";
+import { contact } from "../data/contact";
+import { booking } from "../utils/booking";
+
+const events = ["Discos", "Mottopartys", "Übungsabende", "Abiball"];
+
+const prices = [
+  { title: "Schülerkurs Komplett", meta: "einmalig · kompletter Kurs", price: "149 €*", text: "Ein Kurs, ein Preis, ein Ende. Du zahlst einmal und musst nichts kündigen: Der Kurs endet mit dem letzten Termin.", featured: true, badge: "Kein Kündigen nötig" },
+  { title: "Schülerkurs Flex", meta: "monatlich · nach der Grundlaufzeit", price: "39 €*", text: "Monatlich flexibel: Nach der Grundlaufzeit entscheidest du jeden Monat neu, ob du weitermachst oder aufhörst." },
+];
+
+const parentFacts = [
+  { title: "Allein anmelden? Klar.", text: "Wir sorgen im Kurs für einen fairen Wechsel der Partner." },
+  { title: "Tanz-Etikette inklusive", text: "Vom Auffordern bis zum Abiball-Walzer." },
+  { title: "Mit BuT kombinierbar", text: "Sprecht uns bei der Anmeldung einfach darauf an." },
+];
+---
+
+<BaseLayout
+  title="Tanzkurse für Schüler in Hannover — Tanzschule Amaro"
+  description="Tanzkurse für Schüler ab der 8. Klasse in Hannover-Badenstedt: Grundkurs bis Bronzediplom, Discos, Mottopartys und Abiball. Allein oder zu zweit anmelden, mit BuT kombinierbar."
+>
+  <PageHero eyebrow="Schülerkurse ab der 8. Klasse" title={["Tanzen. Quatschen.", "Erinnerungen sammeln."]} image={heroImage} imagePosition="50% 60%">
+    Wir bringen dir moderne Tänze und Tanz-Etikette bei, in einer Gruppe mit Leuten in deinem Alter.
+    <Fragment slot="actions">
+      <Button variant="primary" {...booking("probestunde", "Schülerkurs")}>Schnupperkurs sichern</Button>
+      <Button variant="tertiary" href="#eltern">Infos für Eltern</Button>
+    </Fragment>
+  </PageHero>
+
+  <BallStory />
+  <Diploma />
+
+  <section class="events section section--tint" aria-labelledby="events-heading">
+    <div class="container container--inset">
+      <div class="events__grid">
+        <div>
+          <p class="events__eyebrow u-upper-200">Schüler-Events</p>
+          <h2 class="events__title" id="events-heading">Mehr als nur Unterricht.</h2>
+          <p class="events__lead">
+            Discos, Mottopartys, Übungsabende und der große Abiball: Bei uns hört Tanzen nicht mit der letzten Kursstunde
+            auf.
+          </p>
+        </div>
+        <ul class="events__list">
+          {events.map((event) => <li>{event}</li>)}
+        </ul>
+      </div>
+      <div class="events__foot">
+        <p class="events__stat">
+          <span class="events__number" data-count>200+</span>
+          <span>Kinder und Jugendliche auf der Bühne. Shows gemeinsam mit der IGS Linden, alle zeigen, was sie gelernt haben.</span>
+        </p>
+        <div class="events__next">
+          <h3 class="events__next-title">Die nächste Party steht noch nicht fest.</h3>
+          <p>Schau bald wieder rein oder folge uns auf Instagram.</p>
+          <Button variant="secondary" iconComponent={InstagramIcon} href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="parents section" id="eltern" aria-labelledby="parents-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Für Eltern"
+        id="parents-heading"
+        title={["Zwei Wege, ein Kurs."]}
+        lead="Hier sprechen wir mit Mama und Papa: klare Bedingungen, keine Kündigungsfallen, kein Kleingedrucktes."
+      />
+      <div class="parents__grid">
+        <PriceCards items={prices} cta="Kurs anfragen" kind="anmelden" />
+        <dl class="parents__facts">
+          {parentFacts.map((fact) => (
+            <div>
+              <dt>{fact.title}</dt>
+              <dd>{fact.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <p class="parents__note">*Platzhalter-Preise. „Komplett“ und „Flex“ sind Arbeitstitel, finale Tarifnamen und Preise folgen.</p>
+    </div>
+  </section>
+
+  <FaqSection category="schueler" eyebrow="Schüler- & Eltern-FAQ" title="Fragen, die uns Schüler und Eltern oft stellen." address="du" />
+
+  <CtaPanel
+    title={["Bereit für deinen", "ersten Tanzabend?"]}
+    text="Schnupperkurs sichern, Leute kennenlernen, und in ein paar Wochen bewegst du dich ganz selbstverständlich über den Boden."
+  >
+    <Button variant="white" {...booking("probestunde", "Schülerkurs")}>Schnupperkurs sichern</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .events__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-10) var(--space-16);
+  }
+
+  .events__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .events__title {
+    margin-bottom: var(--space-6);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .events__lead {
+    max-width: 26rem;
+    font-size: 1.125rem;
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+
+  /* The event names are the visual of this section: a big left-aligned stack. */
+  .events__list {
+    margin: 0;
+    padding: 0;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.75rem, 6.4vw, 6.25rem);
+    line-height: 0.98em;
+    letter-spacing: -0.03em;
+    list-style: none;
+  }
+
+  .events__list li:nth-child(even) {
+    color: var(--color-green-600);
+  }
+
+  .events__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-10) var(--space-16);
+    margin-top: var(--space-16);
+    padding-top: var(--space-10);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .events__stat {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 24rem;
+    line-height: 1.4em;
+  }
+
+  .events__number {
+    font-weight: var(--font-title-weight);
+    font-size: 4.5rem;
+    line-height: 1em;
+    letter-spacing: -0.02em;
+  }
+
+  .events__next {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .events__next-title {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .events__next :global(.button) {
+    margin-top: var(--space-3);
+  }
+
+  .parents__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+
+  .parents__facts {
+    display: grid;
+    align-content: space-between;
+    margin: 0;
+  }
+
+  .parents__facts > div {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .parents__facts dt {
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .parents__facts dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .parents__note {
+    margin-top: var(--space-6);
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 1000px) {
+    .events__grid,
+    .events__foot,
+    .parents__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

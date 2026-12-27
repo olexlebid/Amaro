@@ -1,0 +1,80 @@
+---
+// One lesson in a weekly plan (Kursplan, Gesellschaftstanz, Mini-Kids). Opens
+// the booking sheet for that lesson. Colour = audience, always backed by text.
+import type { Lesson } from "../../data/example_schedule";
+import { booking } from "../../utils/booking";
+import { DAY_NAMES } from "../../data/example_schedule";
+
+interface Props {
+  lesson: Lesson;
+}
+
+const { lesson } = Astro.props;
+const when = `${DAY_NAMES[lesson.day]}, ${lesson.time} Uhr`;
+---
+
+<a
+  class:list={["slot", `slot--${lesson.audience}`]}
+  {...booking("probestunde", lesson.title, when)}
+  data-slot-audience={lesson.filter}
+  data-slot-day={lesson.day}
+>
+  <span class="slot__time">{lesson.time}</span>
+  <span class="slot__title">{lesson.title}</span>
+  <span class="slot__meta">{lesson.label}</span>
+  <span class="u-visually-hidden">({DAY_NAMES[lesson.day]}) – Probestunde anfragen</span>
+</a>
+
+<style>
+  .slot {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--color-grey-900);
+  }
+
+  .slot__time {
+    font-size: var(--font-body-100-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slot__title {
+    font-weight: var(--font-title-weight);
+    font-size: 1.125rem;
+    line-height: 1.15em;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  .slot__meta {
+    font-size: var(--font-body-100-size);
+  }
+
+  .slot--kids {
+    background: var(--color-orange-200);
+  }
+
+  .slot--teens {
+    background: var(--color-green-200);
+  }
+
+  .slot--adults {
+    border-color: var(--color-grey-300);
+    background: var(--color-grey-50);
+  }
+
+  .slot--paare {
+    background: var(--color-grey-800);
+    color: var(--color-grey-50);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .slot:hover .slot__title {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+  }
+</style>

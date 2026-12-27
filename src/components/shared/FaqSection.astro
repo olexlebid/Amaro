@@ -1,0 +1,125 @@
+---
+// FAQ block of the sub-pages: same static two-column list as the Startseite FAQ
+// (no accordion, answers always readable), fed from src/data/faqs.ts. Also
+// outputs the FAQPage JSON-LD for the listed questions.
+import Button from "../Button.astro";
+import { contact } from "../../data/contact";
+import { faqs, type FaqKey } from "../../data/faqs";
+import { withBase } from "../../utils/with_base";
+
+interface Props {
+  category: FaqKey;
+  eyebrow: string;
+  title: string;
+  // "du" / "ihr" wording of the contact line.
+  address?: "du" | "ihr";
+}
+
+const { category, eyebrow, title, address = "ihr" } = Astro.props;
+const items = faqs[category].items;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+---
+
+<section class="faq-section section" aria-labelledby={`faq-${category}`}>
+  <div class="container container--inset faq-section__grid">
+    <div class="faq-section__intro">
+      <p class="faq-section__eyebrow u-upper-200">{eyebrow}</p>
+      <h2 class="faq-section__title" id={`faq-${category}`}>{title}</h2>
+      <p class="faq-section__contact">
+        Noch was offen? {address === "ihr" ? "Ruft uns an" : "Ruf uns an"}: <a href={contact.phoneHref}>{contact.phone}</a> oder {address === "ihr" ? "schreibt" : "schreib"} an <a href={`mailto:${contact.mail}`}>{contact.mail}</a>.
+      </p>
+      <Button variant="tertiary" icon="right" href={withBase("/faq")}>Alle Fragen</Button>
+    </div>
+
+    <dl class="faq-section__list">
+      {items.map((item) => (
+        <div class="faq-section__item">
+          <dt class="faq-section__question">{item.question}</dt>
+          <dd class="faq-section__answer">{item.answer}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+</section>
+
+<style>
+  .faq-section__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--space-16);
+  }
+
+  .faq-section__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  .faq-section__eyebrow {
+    color: var(--color-text-muted);
+  }
+
+  .faq-section__title {
+    max-width: 9em;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .faq-section__contact {
+    max-width: 24rem;
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+  }
+
+  .faq-section__contact a {
+    white-space: nowrap;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .faq-section__list {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+  }
+
+  .faq-section__item + .faq-section__item {
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq-section__question {
+    margin-bottom: var(--space-3);
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .faq-section__answer {
+    max-width: 65ch;
+    margin: 0;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .faq-section__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+// Two oversized bands of dance names that glide against each other with the
+// scroll ([data-band]). Scroll-linked, so nothing moves on its own.
+const standard = ["Discofox", "Langsamer Walzer", "Cha-Cha-Cha", "Salsa", "Tango", "Rumba"];
+const latin = ["Wiener Walzer", "Jive", "Foxtrott", "Quickstep", "Samba", "Bachata"];
+---
+
+<section class="dance-bands" aria-label="Tanzstile">
+  <h2 class="u-visually-hidden">Tanzstile in Standard und Latein</h2>
+  <ul class="dance-bands__row" data-band="-1">
+    {standard.map((name) => <li>{name}</li>)}
+  </ul>
+  <ul class="dance-bands__row dance-bands__row--alt" data-band="1">
+    {latin.map((name) => <li>{name}</li>)}
+  </ul>
+</section>
+
+<style>
+  .dance-bands {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: clamp(4rem, 14vh, 8rem) clamp(2rem, 6vh, 4rem);
+    overflow: hidden;
+  }
+
+  .dance-bands__row {
+    display: flex;
+    gap: 0.35em;
+    width: max-content;
+    margin: 0;
+    padding: 0 var(--space-6);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(3rem, 9.5vw, 9rem);
+    line-height: 1.05em;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    list-style: none;
+  }
+
+  .dance-bands__row li:not(:last-child)::after {
+    content: "·" / "";
+    margin-left: 0.3em;
+    color: var(--color-green-500);
+  }
+
+  .dance-bands__row--alt {
+    color: var(--color-green-600);
+  }
+
+  .dance-bands__row--alt li:not(:last-child)::after {
+    color: var(--color-grey-900);
+  }
+
+  /* Without the scroll motion the names wrap, so every one stays readable. */
+  @media (prefers-reduced-motion: reduce) {
+    .dance-bands__row {
+      flex-wrap: wrap;
+      width: auto;
+      font-size: clamp(2rem, 5vw, 4rem);
+      white-space: normal;
+    }
+  }
+</style>

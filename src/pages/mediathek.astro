@@ -1,0 +1,91 @@
+---
+// Mediathek — intro → filterable gallery with lightbox → training film → send-in → CTA.
+// Copy from the redesign draft (amaro-v2). Every photo appears only here.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import InstagramIcon from "../components/icons/InstagramIcon.astro";
+import PageIntro from "../components/shared/PageIntro.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import MediaGrid from "../components/mediathek/MediaGrid.astro";
+import Film from "../components/mediathek/Film.astro";
+import { contact } from "../data/contact";
+import { booking } from "../utils/booking";
+import { withBase } from "../utils/with_base";
+---
+
+<BaseLayout
+  title="Mediathek: Fotos und Videos — Tanzschule Amaro"
+  description="Fotos, Videos, Turnier-Highlights und Events aus der Tanzschule Amaro in Hannover-Badenstedt, vom ersten Tanzschritt bis zum Finale der Deutschen Meisterschaft."
+  headerSurface="light"
+>
+  <PageIntro eyebrow="Mediathek" title="Bühne frei für unsere Momente." compact>
+    Fotos, Videos, Turnier-Highlights und Events, vom ersten Wackeln der Kleinsten bis zum Finale der Deutschen
+    Meisterschaft.
+  </PageIntro>
+
+  <MediaGrid />
+  <Film />
+
+  <section class="send-in section" aria-labelledby="send-in-heading">
+    <div class="container container--inset send-in__grid">
+      <h2 class="send-in__title" id="send-in-heading">Du hast den Moment eingefangen?</h2>
+      <div class="send-in__copy">
+        <p>
+          Schick uns deine Fotos und Videos vom Auftritt, Turnier oder Tanzabend. Mit deinem Okay landen sie hier in der
+          Mediathek, Kinderfotos nur mit Einverständnis der Eltern.
+        </p>
+        <div class="send-in__actions">
+          <Button variant="secondary" href={`mailto:${contact.mail}?subject=Fotos%20f%C3%BCr%20die%20Mediathek`}>Fotos einsenden</Button>
+          <Button variant="tertiary" iconComponent={InstagramIcon} href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaPanel
+    title={["Bereit, mit Champions", "zu trainieren?"]}
+    text="Wähl deinen Kurs oder lass dich einfach in die passende Gruppe einteilen."
+  >
+    <Button variant="white" {...booking("probestunde")}>Kostenlose Probestunde</Button>
+    <Button variant="tertiary" href={withBase("/kursplan")}>Kursplan ansehen</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .send-in__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-8) var(--space-16);
+    align-items: end;
+  }
+
+  .send-in__title {
+    max-width: 8em;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .send-in__copy {
+    display: grid;
+    gap: var(--space-8);
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .send-in__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  @media (max-width: 900px) {
+    .send-in__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

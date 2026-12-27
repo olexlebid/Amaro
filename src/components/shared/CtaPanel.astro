@@ -1,0 +1,101 @@
+---
+// Closing call to action of every sub-page: one rounded panel with an oversized
+// line and the main button. `tone="dark"` for pages that are already green-heavy.
+interface Props {
+  title: string[];
+  text: string;
+  tone?: "green" | "dark";
+}
+
+const { title, text, tone = "green" } = Astro.props;
+---
+
+<section class="cta-panel-section section">
+  <div class="container">
+    <div class:list={["cta-panel", `cta-panel--${tone}`]}>
+      <h2 class="cta-panel__title">
+        {title.map((line) => <span class="cta-panel__line">{line}{" "}</span>)}
+      </h2>
+      <div class="cta-panel__foot">
+        <p class="cta-panel__text">{text}</p>
+        <div class="cta-panel__actions"><slot /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(var(--space-16), 9vw, 8.5rem);
+    padding: clamp(var(--space-6), 4.5vw, var(--space-16));
+    border-radius: 16px;
+    color: var(--color-grey-50);
+  }
+
+  .cta-panel--green {
+    background: var(--color-green-600);
+  }
+
+  .cta-panel--dark {
+    background: var(--color-grey-900);
+  }
+
+  .cta-panel__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, 7.6vw, 7rem);
+    line-height: 0.95em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cta-panel__line {
+    display: block;
+  }
+
+  .cta-panel__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-16);
+  }
+
+  .cta-panel__text {
+    max-width: 32rem;
+    font-size: var(--font-body-400-size);
+    line-height: 1.3em;
+    text-wrap: pretty;
+  }
+
+  .cta-panel__actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .cta-panel :global(.button--tertiary) {
+    color: var(--color-grey-50);
+    border-bottom-color: var(--color-grey-50);
+  }
+
+  .cta-panel :global(.button:focus-visible),
+  .cta-panel :global(a:focus-visible) {
+    outline-color: var(--color-focus-on-dark);
+  }
+
+  @media (max-width: 900px) {
+    .cta-panel__foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .cta-panel__text {
+      font-size: 1.125rem;
+    }
+  }
+</style>

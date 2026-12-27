@@ -1,0 +1,222 @@
+---
+// Gesellschaftstanz für Paare — hero → dance names → levels → times & prices →
+// practice vs. party → atmosphere → FAQ → CTA. Copy from the redesign draft (amaro-v2).
+import { Picture } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageHero from "../components/shared/PageHero.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import PriceCards from "../components/shared/PriceCards.astro";
+import Slot from "../components/shared/Slot.astro";
+import FaqSection from "../components/shared/FaqSection.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import DanceBands from "../components/gesellschaftstanz/DanceBands.astro";
+import Levels from "../components/gesellschaftstanz/Levels.astro";
+import DanceNights from "../components/gesellschaftstanz/DanceNights.astro";
+import Icon from "../components/icons/Icon.astro";
+import heroImage from "../assets/gesellschaftstanz/hero_paar_im_saal.jpg";
+import floorImage from "../assets/gesellschaftstanz/atmosphaere_parkett.jpg";
+import { DAY_NAMES, lessons } from "../data/example_schedule";
+import { booking } from "../utils/booking";
+import { withBase } from "../utils/with_base";
+
+const coupleLessons = lessons.filter((lesson) => lesson.audience === "paare" && lesson.day !== "so" && lesson.title !== "Übungsabend");
+
+const prices = [
+  { title: "Crashkurs", meta: "3 Termine à 75 Minuten · pro Paar", price: "149 €*", text: "Drei Abende, die ersten sicheren Schritte. Ideal vor dem Urlaub oder der Familienfeier." },
+  { title: "Paarkurs", meta: "7 Termine à 75 Minuten · pro Paar", price: "289 €*", text: "Die komplette Grundausbildung in Standard und Latein, im eigenen Tempo als Paar.", featured: true, badge: "Beliebt bei Paaren" },
+  { title: "Clubprogramm", meta: "wöchentlich · pro Person", price: "ab 49 €*", text: "Feste Woche, feste Gruppe, immer neue Feinheiten. Monatlich, ohne lange Bindung." },
+];
+
+const comforts = [
+  { icon: "parking", title: "Parkplatz vor der Tür", text: "Kostenlos, direkt am Eingang." },
+  { icon: "snow", title: "Klimatisierter Saal", text: "Auch im Hochsommer angenehm." },
+  { icon: "check", title: "Professioneller Tanzboden", text: "Gleitet richtig, dreht sich leicht." },
+  { icon: "music", title: "Gemütliche Barzone", text: "Für die Pause zwischendurch." },
+] as const;
+---
+
+<BaseLayout
+  title="Gesellschaftstanz für Paare in Hannover — Tanzschule Amaro"
+  description="Gesellschaftstanz für Paare in Hannover-Badenstedt: Crashkurs, Grundkurs, Paarkurs, Aufbaukurse und Clubprogramm. Standard und Latein, mit kostenloser Probestunde."
+>
+  <PageHero eyebrow="Gesellschaftstanz für Paare" title={["Euer perfektes Date,", "jede Woche neu."]} image={heroImage} imagePosition="50% 30%">
+    Bewegung, gute Gespräche und eine Atmosphäre, in der ihr euch von der ersten Minute an wohlfühlt.
+    <Fragment slot="actions">
+      <Button variant="primary" {...booking("probestunde", "Gesellschaftstanz für Paare")}>Probestunde zu zweit</Button>
+    </Fragment>
+  </PageHero>
+
+  <DanceBands />
+  <Levels />
+
+  <section class="times section" aria-labelledby="times-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Kurszeiten & Preise"
+        id="times-heading"
+        title={["Ein fester Abend,", "nur für euch beide."]}
+        lead="Dienstreise? Kein Problem. Bei uns verfällt keine Stunde einfach so: Ihr holt sie in Absprache in einer anderen Gruppe nach."
+      />
+      <ul class="times__week">
+        {coupleLessons.map((lesson) => (
+          <li>
+            <p class="times__day">{DAY_NAMES[lesson.day]}</p>
+            <Slot lesson={lesson} />
+          </li>
+        ))}
+      </ul>
+      <PriceCards items={prices} cta="Probestunde buchen" kind="probestunde" />
+      <p class="times__note">
+        *Platzhalter-Preise. Zeiten sind Beispielzeiten, den ganzen Plan findet ihr im <a href={withBase("/kursplan")}>Kursplan</a>.
+      </p>
+    </div>
+  </section>
+
+  <DanceNights />
+
+  <section class="comfort section" aria-labelledby="comfort-heading">
+    <div class="container container--inset comfort__grid">
+      <div class="comfort__media">
+        <Picture src={floorImage} alt="Ein Sneaker und ein Tanzschuh nebeneinander auf dem Parkett" widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 560px" formats={["avif", "webp"]} fallbackFormat="jpg" />
+      </div>
+      <div class="comfort__copy">
+        <p class="comfort__eyebrow u-upper-200">Atmosphäre</p>
+        <h2 class="comfort__title" id="comfort-heading">Wohlfühlen von der Parkplatzsuche bis zur letzten Drehung.</h2>
+        <ul class="comfort__list">
+          {comforts.map((item) => (
+            <li class="comfort__item">
+              <Icon name={item.icon} class="comfort__icon" />
+              <h3 class="comfort__item-title">{item.title}</h3>
+              <p class="comfort__item-text">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <FaqSection category="paare" eyebrow="Paar-FAQ" title="Fragen, die uns Paare oft stellen." />
+
+  <CtaPanel
+    title={["Der schönste Termin der Woche", "wartet auf euch."]}
+    text="Ob zum ersten Mal auf dem Parkett oder schon mit Erfahrung: Eure gemeinsame Probestunde ist der Anfang."
+  >
+    <Button variant="white" {...booking("probestunde", "Gesellschaftstanz für Paare")}>Probestunde zu zweit</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .times__week {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0 0 var(--space-16);
+    padding: 0;
+    list-style: none;
+  }
+
+  .times__day {
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 700;
+  }
+
+  .times__note {
+    margin-top: var(--space-6);
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  .times__note a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .comfort__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-10) var(--space-16);
+    align-items: stretch;
+  }
+
+  .comfort__media {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .comfort__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .comfort__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .comfort__title {
+    margin-bottom: var(--space-10);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .comfort__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .comfort__item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-5);
+    align-items: center;
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .comfort__item-title {
+    font-weight: 700;
+    font-size: 1.125rem;
+  }
+
+  .comfort__item-text {
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .times__week {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: var(--space-10);
+    }
+
+    .comfort__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .comfort__media {
+      aspect-ratio: 3 / 2;
+    }
+
+    .comfort__item {
+      grid-template-columns: 24px minmax(0, 1fr);
+    }
+
+    .comfort__item-text {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .times__week {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

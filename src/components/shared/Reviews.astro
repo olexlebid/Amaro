@@ -1,0 +1,81 @@
+---
+// Verbatim Google reviews (the same ones as on the Startseite), shown as large
+// quotes. The course suffix of the author line is dropped: it does not always
+// match the review text. Only real reviews: no invented quotes on course pages.
+import Button from "../Button.astro";
+import { GOOGLE_REVIEWS_URL, type Review } from "../../data/reviews";
+import SectionHead from "./SectionHead.astro";
+
+interface Props {
+  eyebrow: string;
+  title: string[];
+  lead?: string;
+  reviews: Review[];
+}
+
+const { eyebrow, title, lead, reviews } = Astro.props;
+---
+
+<section class="reviews section">
+  <div class="container container--inset">
+    <SectionHead eyebrow={eyebrow} title={title} lead={lead} />
+    <ul class="reviews__list">
+      {reviews.map((review) => (
+        <li class="reviews__item">
+          <figure>
+            <blockquote class="reviews__quote" lang={review.lang}>„{review.quote}“</blockquote>
+            <figcaption class="reviews__author">{review.author.split(", ")[0]}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    <Button variant="tertiary" icon="right" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">Mehr Bewertungen auf Google</Button>
+  </div>
+</section>
+
+<style>
+  .reviews__list {
+    display: grid;
+    margin: 0 0 var(--space-10);
+    padding: 0;
+    list-style: none;
+  }
+
+  .reviews__item {
+    padding-block: var(--space-10);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .reviews__item:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .reviews__item figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: var(--space-6) var(--space-16);
+    align-items: end;
+  }
+
+  .reviews__quote {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(1.375rem, 2.4vw, 2.125rem);
+    line-height: 1.22em;
+    text-wrap: pretty;
+  }
+
+  .reviews__author {
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .reviews__item {
+      padding-block: var(--space-8);
+    }
+
+    .reviews__item figure {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

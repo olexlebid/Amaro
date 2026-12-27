@@ -107,6 +107,43 @@ main:focus {
   padding-block: clamp(3rem, 8vh, var(--space-19));
 }
 
+/* Surface variants for full-bleed sub-page sections. They carry more padding
+   than .section, because the background edge makes the gap visible, and remap
+   the semantic text/line tokens so shared blocks work on every surface. */
+.section--tint,
+.section--dark {
+  padding-block: clamp(4rem, 13vh, 7.5rem);
+}
+
+.section--tint {
+  background: var(--color-grey-200);
+  --color-text-muted: var(--color-text-muted-on-grey);
+}
+
+.section--dark {
+  background: var(--color-grey-900);
+  color: var(--color-grey-100);
+  --color-text: var(--color-grey-100);
+  --color-text-muted: var(--color-grey-300);
+  --color-line: color-mix(in srgb, var(--color-grey-50) 24%, transparent);
+  --color-focus: var(--color-focus-on-dark);
+}
+
+.section--dark .button:focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* .button.button--tertiary: outranks the scoped rule in Button.astro. */
+.section--dark .button.button--tertiary {
+  color: var(--color-grey-50);
+  border-bottom-color: var(--color-grey-50);
+}
+
+/* In-page anchors stop below the floating header. */
+[id] {
+  scroll-margin-top: 6.5rem;
+}
+
 .container {
   max-width: 1312px; /* matches the Home 1440 content width (1440 - 2 * 64px side padding) */
   margin-inline: auto;

@@ -13,7 +13,7 @@
   - **Власники** (Martin + дружина) — через адмінку Keystatic редагують **тільки розклад і фото**: `schedule`, `gallery`, `team`.
   - **Я** (дизайнер) — через Claude Code: усі тексти, ціни, описи курсів, сторінки, дизайн, SEO, новини.
   - **Claude** — розробка, підтримка, зміни на моє прохання.
-- **Сторінки:** Startseite, Kurse (агрегатор), Kindertanz & Hip-Hop, Schülerkurse, Gesellschaftstanz für Paare, Hochzeitstanz, Masterclass & Teams, Unser Team, Mediathek, Shop, FAQ, Raumvermietung, Kontakt, Impressum, Datenschutz, 404.
+- **Сторінки (є):** `/`, `/kindertanz-hip-hop`, `/hip-hop-mini-kids`, `/schuelerkurse`, `/gesellschaftstanz`, `/hochzeitstanz`, `/masterclass`, `/kursplan`, `/team`, `/mediathek`, `/faq`, `/eventlocation`, `/kontakt`, `/blog`, `/impressum`, `/datenschutz`, `/cookies`, `/kuendigen`, `404`. **Ще немає:** Shop, Mitgliederportal/Login, Spotify, Facebook, YouTube (бракує посилань), Kurse-агрегатор.
 - **Детальна структура і тексти:** `/docs/structure.md`, дослідження — `/docs/research/`, дані й фінальні тексти — `/docs/content/`.
   - Згадки про Webflow у документах у `/docs` застаріли — актуальний стек описаний у цьому файлі.
   - `/docs/structure.md` частково українською: це зміст і логіка блоків, а не готовий копірайт. На сайт іде тільки німецький текст.
@@ -57,10 +57,14 @@
 /src
   /assets              # images & video sources (optimized at build)
   /components          # reusable UI blocks (one component = one file)
+    /shared            #   blocks of all sub-pages: PageHero, PageIntro, SectionHead, FaqSection, CtaPanel ...
+    /<page>            #   sections used by one page only
   /content             # CMS-managed content (courses, team, news, gallery, faq...)
+  /data                # texts/data shared by several pages (contact, faqs, reviews, example_schedule)
   /layouts             # base page layouts
   /pages               # routes
-  /styles              # tokens.css, base.css, utilities.css
+  /scripts             # page_motion.ts (all sub-page animation), request_form.ts
+  /styles              # tokens.css, base.css, utilities.css, forms.css
 /redirects             # 301 map from old WordPress URLs
 CLAUDE.md
 ```
@@ -187,3 +191,7 @@ npm run preview  # preview production build locally
 | [10.10.2026] | Side-sheet з формою (`BookingSheet.astro`): нативний `<dialog>` + чистий CSS у візуальній мові shadcn/ui (Sheet, Input, Label, Checkbox), **без** встановлення shadcn | shadcn = React + Tailwind + Radix, а стек проєкту (§3) — Astro без Tailwind; нативний `<dialog>` дає той самий a11y (фокус-трап, Esc, inert). Форма поки нічого не відправляє — буде підключена до Nimbus Cloud. `Button.astro` тепер приймає `data-*`/`aria-*` і `type`; `.container--inset` (108px на 1440) — спільний відступ сторінок напрямків |
 | [27.12.2026] | Деплой на Netlify призупинено, уся робота поки що тільки в GitHub; коміти з `[skip netlify]` у заголовку (див. §13) | Рішення дизайнера: поточну версію на tanzschule-amaro.netlify.app поки не чіпаємо, поки переносимо ідеї з редизайну `amaro-v2` |
 | [27.12.2026] | Превʼю на GitHub Pages через GitHub Actions; `base` задається змінною `BASE_PATH` лише в цьому workflow, внутрішні шляхи — через `withBase()` | Живе посилання з анімаціями, поки Netlify на паузі; звичайна збірка (`/`) не змінилась |
+| [27.12.2026] | Внутрішні сторінки перенесено з редизайну `amaro-v2` (зміст і тексти) на систему основного сайту: спільні блоки в `src/components/shared/`, дані в `src/data/`, рух у `src/scripts/page_motion.ts`. Без лічильників секцій, «SCROLL 5 6 7 8», рукописних і mono-шрифтів, стікерів. Якщо щось суперечить основній версії, перемагає основна | Дизайнер: один стиль, з якого можна зробити дизайн-систему у Figma і кейс |
+| [27.12.2026] | `BookingSheet` рендериться один раз у `BaseLayout`; кнопки запису беруть атрибути з `booking()` (`src/utils/booking.ts`), без JS ведуть на `/kontakt#anfrage`. Форми поки нічого не надсилають | Одна форма запису на весь сайт до підключення Nimbus |
+| [27.12.2026] | Розклад на `/kursplan`, `/gesellschaftstanz`, `/hip-hop-mini-kids` — приклад із `src/data/example_schedule.ts` (на сторінках підписано «Beispielzeiten»); ціни з `*` — «Platzhalter-Preise». Відгуки лише справжні з Google | Реальних даних ще немає; вигадані цитати з v2 не переносимо |
+| [27.12.2026] | Кожна сторінка має один власний рух (завіса, смуга танців, стос карток, світло в залі…), решта статична; карта на `/kontakt` — OpenStreetMap після кліку | Анімація як акцент, а не на кожній секції; DSGVO §9 |

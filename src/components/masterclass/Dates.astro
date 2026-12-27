@@ -1,0 +1,140 @@
+---
+// Upcoming open masterclasses as a departure-board style list. EXAMPLE dates
+// until the Nimbus/CMS feed exists; every row says so.
+import Button from "../Button.astro";
+import InstagramIcon from "../icons/InstagramIcon.astro";
+import SectionHead from "../shared/SectionHead.astro";
+import { contact } from "../../data/contact";
+import { booking } from "../../utils/booking";
+
+const dates = [
+  { day: "Samstag", title: "Choreo Intensive", coach: "Gastchoreograf folgt", price: "35 €*" },
+  { day: "Sonntag", title: "Hip-Hop Foundations", coach: "Coach-Team Amaro", price: "29 €*" },
+  { day: "Samstag", title: "Battle Prep", coach: "Coach-Team Amaro", price: "35 €*" },
+];
+---
+
+<section class="dates section" id="termine" aria-labelledby="dates-heading">
+  <div class="container container--inset">
+    <SectionHead
+      eyebrow="Termine"
+      id="dates-heading"
+      title={["Nächste", "Masterclasses."]}
+      lead="Plätze sind begrenzt, Tickets gibt’s direkt hier. Wer zuerst bucht, tanzt."
+    />
+    <ul class="dates__list">
+      {dates.map((date) => (
+        <li class="dates__row">
+          <p class="dates__day">{date.day}<span class="dates__example">Datum folgt</span></p>
+          <h3 class="dates__title">{date.title}</h3>
+          <p class="dates__coach">{date.coach} · Saal 1</p>
+          <p class="dates__price">{date.price}</p>
+          <Button variant="primary" {...booking("ticket", date.title, date.coach)}>Ticket sichern<span class="u-visually-hidden"> – {date.title}</span></Button>
+        </li>
+      ))}
+    </ul>
+    <div class="dates__foot">
+      <p>Gerade nichts Passendes dabei? Folge uns auf Instagram oder bewirb dich direkt fürs Team, dann verpasst du nichts.</p>
+      <Button variant="tertiary" iconComponent={InstagramIcon} href={contact.instagram} target="_blank" rel="noopener noreferrer">Auf Instagram folgen</Button>
+    </div>
+    <p class="dates__note">*Beispieltermine und Platzhalter-Preise, echte Termine folgen.</p>
+  </div>
+</section>
+
+<style>
+  .dates__list {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-line);
+    list-style: none;
+  }
+
+  .dates__row {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1.4fr) minmax(0, 1fr) 5rem max-content;
+    gap: var(--space-6);
+    align-items: center;
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .dates__day {
+    font-weight: 700;
+  }
+
+  .dates__example {
+    display: block;
+    font-weight: var(--font-body-weight);
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  .dates__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.5rem, 2.8vw, var(--font-title-400-size));
+    line-height: 1.05em;
+  }
+
+  .dates__coach {
+    color: var(--color-text-muted);
+  }
+
+  .dates__price {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+  }
+
+  .dates__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6) var(--space-16);
+    margin-top: var(--space-10);
+  }
+
+  .dates__foot p {
+    max-width: 38rem;
+    line-height: 1.4em;
+  }
+
+  .dates__foot :global(.button) {
+    flex-shrink: 0;
+  }
+
+  .dates__note {
+    margin-top: var(--space-6);
+    font-size: var(--font-body-100-size);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 1100px) {
+    .dates__row {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: var(--space-2) var(--space-6);
+    }
+
+    .dates__title {
+      grid-column: 1;
+    }
+
+    .dates__coach {
+      grid-column: 1;
+    }
+
+    .dates__price {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: right;
+    }
+
+    .dates__row :global(.button) {
+      justify-self: start;
+      margin-top: var(--space-3);
+    }
+
+    .dates__foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

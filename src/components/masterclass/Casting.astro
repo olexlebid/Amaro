@@ -1,0 +1,131 @@
+---
+// Team casting: how it works on the left, application form on the right.
+import Button from "../Button.astro";
+import FormStatus from "../shared/FormStatus.astro";
+import StepList from "../shared/StepList.astro";
+import { withBase } from "../../utils/with_base";
+
+const steps = [
+  { title: "Bewerbung schicken", text: "Zwei Sätze zu dir, gern ein Video-Link." },
+  { title: "Casting-Termin", text: "Wir melden uns mit dem nächsten Termin." },
+  { title: "Probetraining mit der Crew", text: "Musikalität, Lerntempo, Einsatz. Mehr zählt nicht." },
+  { title: "Willkommen im Team", text: "Ab jetzt verbindlich dabei, 2–3× pro Woche." },
+];
+---
+
+<section class="casting section section--tint" id="casting" aria-labelledby="casting-heading">
+  <div class="container container--inset casting__grid">
+    <div>
+      <p class="casting__eyebrow u-upper-200">Casting</p>
+      <h2 class="casting__title" id="casting-heading">Du willst ins Team? Zeig’s uns.</h2>
+      <p class="casting__lead">
+        Wir suchen keine fertigen Profis. Wir suchen Leute, die einmal öfter aufstehen, als sie hinfallen. Alter, Style und
+        Vorerfahrung sind zweitrangig, Trainingsbereitschaft nicht.
+      </p>
+      <StepList steps={steps} />
+    </div>
+
+    <form class="form-card casting__form" data-request-form aria-labelledby="casting-form-title">
+      <div class="casting__fields" data-form-body>
+        <h3 class="form-card__title" id="casting-form-title">Bewerbung zum Casting</h3>
+        <div class="form-card__row">
+          <div class="field">
+            <label class="field__label" for="casting-name">Name</label>
+            <input class="field__control" id="casting-name" name="name" autocomplete="name" required />
+            <p class="field__error" id="casting-name-error">Bitte gib deinen Namen ein.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="casting-age">Alter</label>
+            <input class="field__control" id="casting-age" name="alter" inputmode="numeric" pattern="[0-9]{1,2}" required />
+            <p class="field__error" id="casting-age-error">Bitte gib dein Alter als Zahl ein.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="casting-mail">E-Mail</label>
+          <input class="field__control" id="casting-mail" name="email" type="email" autocomplete="email" required />
+          <p class="field__error" id="casting-mail-error">Bitte gib eine gültige E-Mail-Adresse ein.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="casting-social">Instagram oder TikTok <span class="field__optional">(optional)</span></label>
+          <input class="field__control" id="casting-social" name="social" placeholder="@dein_handle" />
+          <p class="field__help">Damit wir sehen, wie du dich bewegst.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="casting-experience">Tanzerfahrung in zwei Sätzen</label>
+          <textarea class="field__control field__control--textarea" id="casting-experience" name="erfahrung" rows="3" placeholder="Seit wann, welcher Style, welche Crew?" required></textarea>
+          <p class="field__error" id="casting-experience-error">Erzähl uns kurz von dir.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="casting-video">Video-Link <span class="field__optional">(optional)</span></label>
+          <input class="field__control" id="casting-video" name="video" type="url" placeholder="https://" />
+          <p class="field__error" id="casting-video-error">Bitte gib einen gültigen Link ein (mit https://).</p>
+        </div>
+        <div class="field field--check">
+          <input class="field__checkbox" id="casting-consent" name="einwilligung" type="checkbox" required />
+          <div>
+            <label class="field__check-label" for="casting-consent">
+              Ich habe die <a href={withBase("/datenschutz")}>Datenschutzerklärung</a> gelesen und bin einverstanden, dass die Tanzschule Amaro mich kontaktiert.
+            </label>
+            <p class="field__error" id="casting-consent-error">Bitte bestätige den Datenschutz.</p>
+          </div>
+        </div>
+        <Button variant="primary" type="submit">Bewerbung abschicken</Button>
+      </div>
+      <FormStatus title="Danke! Deine Bewerbung ist da." text="Wir melden uns mit dem nächsten Casting-Termin." />
+    </form>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/request_form";
+</script>
+
+<style>
+  .casting__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+
+  .casting__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .casting__title {
+    margin-bottom: var(--space-6);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02em;
+    text-wrap: balance;
+  }
+
+  .casting__lead {
+    margin-bottom: var(--space-10);
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .casting__form {
+    background: var(--color-grey-100);
+  }
+
+  .casting__fields {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+  }
+
+  .casting__fields > :global(*:not(.button)) {
+    width: 100%;
+  }
+
+  @media (max-width: 1000px) {
+    .casting__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

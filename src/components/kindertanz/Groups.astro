@@ -2,13 +2,14 @@
 // "Die Gruppen" — one card per age group of the Kindertanz & Hip-Hop course.
 // Data comes from the `groups` collection (src/content/groups/*.json); the
 // "Anmelden" / "Probestunde" buttons open <BookingSheet> (src/components/
-// BookingSheet.astro), which must be on the same page.
+// BookingSheet.astro), rendered once in BaseLayout.
 //
 // Layout values were measured from the approved screenshots (1440 frame);
 // no Figma node link for this page yet — verify once it is supplied.
 import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
 import Button from "../Button.astro";
+import { withBase } from "../../utils/with_base";
 
 const groups = (await getCollection("groups"))
   .filter((group) => group.data.course.id === "kindertanz-hip-hop")
@@ -34,7 +35,9 @@ const groups = (await getCollection("groups"))
           <article class="group-card">
             <div class="group-card__body">
               <div class="group-card__head">
-                <h3 class="group-card__title">{group.title}</h3>
+                <h3 class="group-card__title">
+                  {group.href ? <a class="group-card__link" href={withBase(group.href)}>{group.title}</a> : group.title}
+                </h3>
                 <p class="group-card__age">
                   <span class="group-card__age-number">{group.ageRange}</span>
                   <span class="group-card__age-unit">Jahren</span>
@@ -100,6 +103,12 @@ const groups = (await getCollection("groups"))
 </section>
 
 <style>
+  .group-card__link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
   .groups__intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);

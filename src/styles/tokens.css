@@ -49,6 +49,8 @@
   --color-text: var(--color-grey-900);
   --color-text-muted: var(--color-grey-600);         /* 4.83:1 on grey-100, 4.96:1 on white */
   --color-text-muted-on-grey: var(--color-grey-700); /* 6.84:1 on grey-200 surfaces (cards, hover) */
+  --color-line: var(--color-grey-300);               /* hairlines and card borders */
+  --color-error: #b3261e;                            /* form errors; 5.9:1 on grey-200 */
   --color-focus: var(--color-green-600);             /* 4.58:1 on grey-100 */
   --color-focus-on-dark: var(--color-grey-50);       /* header pill, photo/video overlays */
 

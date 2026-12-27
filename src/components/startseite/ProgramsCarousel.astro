@@ -51,7 +51,7 @@ const slides = courses
             <div class="program-slide__details">
               <ul class="program-slide__tags">
                 {slide.ageTags.map((tag) => (
-                  <li><a href="#">{tag}</a></li>
+                  <li><a href={tag.startsWith("Mini-Kids") ? withBase("/hip-hop-mini-kids") : slide.href}>{tag}</a></li>
                 ))}
               </ul>
               <p class="program-slide__description">{slide.description}</p>
@@ -68,7 +68,7 @@ const slides = courses
           </div>
           <div class="programs__controls-row">
             <span class="programs__counter" data-programs-counter>1/{slides.length}</span>
-            <Button variant="tertiary" icon="right" href="#">Trainingsplan</Button>
+            <Button variant="tertiary" icon="right" href={withBase("/kursplan")}>Trainingsplan</Button>
           </div>
         </div>
       )}

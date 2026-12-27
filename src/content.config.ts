@@ -60,6 +60,8 @@ const groups = defineCollection({
       order: z.number(),
       // Display value for the age badge, e.g. "3-6" or "16+" (the unit is added in the markup).
       ageRange: z.string(),
+      // Own page of the group, if it has one.
+      href: z.string().optional(),
       description: z.string(),
       trainer: z.string(),
       termin: z.string(),

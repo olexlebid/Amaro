@@ -1,0 +1,306 @@
+---
+// Photo gallery: uneven grid, category filter, native <dialog> lightbox with
+// previous/next (buttons and arrow keys). To add a photo, add one entry here.
+import { Picture, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import CloseIcon from "../icons/CloseIcon.astro";
+import trophyTeddy from "../../assets/mediathek/pokal_teddy.jpg";
+import solo from "../../assets/mediathek/solo_streetdance.jpg";
+import sneaker from "../../assets/mediathek/sneaker_im_saal.jpg";
+import silhouette from "../../assets/mediathek/silhouette_saal.jpg";
+
+interface Item {
+  image: ImageMetadata;
+  alt: string;
+  title: string;
+  category: "Training" | "Turniere" | "Events";
+  // Tile shape in the grid.
+  shape: "tall" | "wide";
+}
+
+const items: Item[] = [
+  { image: trophyTeddy, alt: "Pokal und Teddybär neben einem Programmheft mit der Aufschrift „Ich war dabei“", title: "Ich war dabei", category: "Turniere", shape: "tall" },
+  { image: solo, alt: "Tänzer im Lichtkegel vor einer dunklen Graffitiwand", title: "Freestyle im Lichtkegel", category: "Training", shape: "wide" },
+  { image: silhouette, alt: "Silhouette einer Tänzerin in Attitude vor einem Fenster", title: "Vor dem Unterricht", category: "Training", shape: "tall" },
+  { image: sneaker, alt: "Sneaker beim Schritt auf dem Boden des Amaro-Saals", title: "Der erste Schritt", category: "Training", shape: "wide" },
+];
+
+const slides = await Promise.all(
+  items.map(async (item) => ({ ...item, full: await getImage({ src: item.image, width: Math.min(1600, item.image.width), format: "webp" }) })),
+);
+// A filter over a handful of photos would mostly show single tiles.
+const FILTER_FROM = 8;
+const categories = ["Alle", ...new Set(items.map((item) => item.category))];
+---
+
+<section class="media section" aria-labelledby="media-heading" data-media>
+  <div class="container">
+    <h2 class="u-visually-hidden" id="media-heading">Galerie</h2>
+    {items.length >= FILTER_FROM && (
+      <div class="filter-bar media__filter" role="group" aria-label="Galerie filtern">
+        {categories.map((category, index) => (
+          <button class="filter-pill" type="button" data-media-filter={category} aria-pressed={index === 0}>{category}</button>
+        ))}
+      </div>
+    )}
+    <p class="u-visually-hidden" role="status" data-media-status></p>
+    <ul class="media__grid">
+      {slides.map((item, index) => (
+        <li class={`media__item media__item--${item.shape}`} data-media-item={item.category}>
+          <button
+            class="media__button"
+            type="button"
+            data-media-open={index}
+            data-full={item.full.src}
+            data-width={item.full.attributes.width}
+            data-height={item.full.attributes.height}
+            data-alt={item.alt}
+            data-title={item.title}
+          >
+            <Picture src={item.image} alt={item.alt} widths={[480, 800, 1200].filter((width) => width <= item.image.width)} sizes="(max-width: 900px) 100vw, 50vw" formats={["avif", "webp"]} fallbackFormat="jpg" />
+            <span class="media__caption"><span>{item.title}</span><span class="media__category">{item.category}</span></span>
+            <span class="u-visually-hidden"> – groß ansehen</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog class="viewer" aria-label="Foto in groß" data-media-viewer>
+    <figure class="viewer__figure">
+      <img class="viewer__image" alt="" data-viewer-image />
+      <figcaption class="viewer__caption" aria-live="polite" data-viewer-caption></figcaption>
+    </figure>
+    <button class="viewer__button viewer__button--close" type="button" aria-label="Schließen" data-viewer-close><CloseIcon size={20} /></button>
+    <button class="viewer__button viewer__button--previous" type="button" aria-label="Vorheriges Foto" data-viewer-step="-1">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5L8 12L15 19" /></svg>
+    </button>
+    <button class="viewer__button viewer__button--next" type="button" aria-label="Nächstes Foto" data-viewer-step="1">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>
+    </button>
+  </dialog>
+</section>
+
+<script>
+  // Category filter + lightbox. The viewer steps through the visible photos only.
+  const root = document.querySelector<HTMLElement>("[data-media]");
+  if (root) {
+    const filters = root.querySelectorAll<HTMLButtonElement>("[data-media-filter]");
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-media-item]"));
+    const status = root.querySelector<HTMLElement>("[data-media-status]")!;
+    const viewer = root.querySelector<HTMLDialogElement>("[data-media-viewer]")!;
+    const image = root.querySelector<HTMLImageElement>("[data-viewer-image]")!;
+    const caption = root.querySelector<HTMLElement>("[data-viewer-caption]")!;
+    let current = 0;
+
+    const visibleButtons = () =>
+      items.filter((item) => !item.hidden).map((item) => item.querySelector<HTMLButtonElement>("[data-media-open]")!);
+
+    filters.forEach((button) => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.mediaFilter;
+        filters.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+        items.forEach((item) => (item.hidden = value !== "Alle" && item.dataset.mediaItem !== value));
+        const count = visibleButtons().length;
+        status.textContent = count === 1 ? "1 Foto angezeigt" : `${count} Fotos angezeigt`;
+      });
+    });
+
+    const show = (index: number) => {
+      const buttons = visibleButtons();
+      current = (index + buttons.length) % buttons.length;
+      const { full, width, height, alt, title } = buttons[current].dataset;
+      image.width = Number(width);
+      image.height = Number(height);
+      image.src = full ?? "";
+      image.alt = alt ?? "";
+      caption.textContent = `${title} · ${current + 1} von ${buttons.length}`;
+    };
+
+    items.forEach((item) => {
+      const button = item.querySelector<HTMLButtonElement>("[data-media-open]")!;
+      button.addEventListener("click", () => {
+        show(visibleButtons().indexOf(button));
+        document.documentElement.classList.add("has-lightbox-open");
+        viewer.showModal();
+      });
+    });
+
+    viewer.querySelectorAll<HTMLButtonElement>("[data-viewer-step]").forEach((button) => {
+      button.addEventListener("click", () => show(current + Number(button.dataset.viewerStep)));
+    });
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") show(current + 1);
+      if (event.key === "ArrowLeft") show(current - 1);
+    });
+    viewer.querySelector("[data-viewer-close]")?.addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener("close", () => document.documentElement.classList.remove("has-lightbox-open"));
+  }
+</script>
+
+<style>
+  .media {
+    padding-top: 0;
+  }
+
+  .media__filter {
+    justify-content: center;
+  }
+
+  /* Tall tiles span two rows, two wide ones stack in the column between them. */
+  .media__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: clamp(12rem, 24vw, 21rem);
+    grid-auto-flow: dense;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .media__item[hidden] {
+    display: none;
+  }
+
+  .media__item--tall {
+    grid-row: span 2;
+  }
+
+  .media__button {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .media__button :global(picture),
+  .media__button :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media__caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-16) var(--space-5) var(--space-4);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent);
+    font-weight: var(--font-title-weight);
+    font-size: 1.25rem;
+    line-height: 1.2em;
+    color: var(--color-grey-50);
+  }
+
+  .media__category {
+    font-weight: var(--font-body-weight);
+    font-size: var(--font-body-200-size);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .media__button :global(img) {
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .media__button:hover :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  .viewer {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: var(--space-16) var(--space-6) var(--space-6);
+    border: 0;
+    background: rgb(0 0 0 / 0.94);
+    color: var(--color-grey-50);
+  }
+
+  .viewer__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .viewer__image {
+    width: auto;
+    height: auto;
+    max-height: calc(100% - 3rem);
+    border-radius: 12px;
+  }
+
+  .viewer__button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--color-grey-50);
+    color: var(--color-grey-900);
+  }
+
+  .viewer__button:focus-visible {
+    outline-color: var(--color-focus-on-dark);
+    outline-offset: 4px;
+  }
+
+  .viewer__button--close {
+    top: var(--space-4);
+    right: var(--space-4);
+  }
+
+  .viewer__button--previous {
+    left: var(--space-4);
+    top: calc(50% - 24px);
+  }
+
+  .viewer__button--next {
+    right: var(--space-4);
+    top: calc(50% - 24px);
+  }
+
+  @media (max-width: 900px) {
+    .media__grid {
+      grid-auto-rows: auto;
+    }
+
+    .media__item--tall,
+    .media__item--wide {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    .media__item--tall {
+      aspect-ratio: 4 / 5;
+    }
+
+    .media__item--wide {
+      aspect-ratio: 16 / 10;
+    }
+
+    .viewer__button--previous,
+    .viewer__button--next {
+      top: auto;
+      bottom: var(--space-4);
+    }
+  }
+</style>

@@ -17,6 +17,7 @@ import ctaTeamAuftritt from "../../assets/startseite/cta_team_auftritt.jpg";
 import ctaBreakdanceKick from "../../assets/startseite/cta_breakdance_kick.jpg";
 import ctaBreakdanceSw from "../../assets/startseite/cta_breakdance_sw.jpg";
 import ctaStreetstyleGruppe from "../../assets/startseite/cta_streetstyle_gruppe.jpg";
+import { booking } from "../../utils/booking";
 
 // fly: how far/how much extra rotation each tile gets once the section
 // centers in the viewport (Figma's "step2" frame) — move as % of the mosaic
@@ -115,7 +116,7 @@ const mosaic = [
 
         <div class="countdown-cta__result">
           <p class="countdown-cta__result-text" data-countdown-result-text tabindex="-1">Fertig. Genau so weit seid ihr am ersten Abend auch. Den Rest zeigt euch jemand.</p>
-          <Button variant="primary" icon="right" href="#" class="countdown-cta__result-button">Kostenlose Probestunde</Button>
+          <Button variant="primary" icon="right" {...booking("probestunde")} class="countdown-cta__result-button">Kostenlose Probestunde</Button>
         </div>
       </div>
     </div>

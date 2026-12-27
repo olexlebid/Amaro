@@ -1,0 +1,26 @@
+---
+// Confirmation shown instead of a [data-request-form] after a valid submit.
+// Says openly that the preview sends nothing yet (see request_form.ts).
+interface Props {
+  title: string;
+  text: string;
+}
+const { title, text } = Astro.props;
+---
+
+<div class="form-card__done" data-form-done role="status" tabindex="-1" hidden>
+  <p class="form-card__title">{title}</p>
+  <p class="form-card__done-text">{text}</p>
+  <p class="form-card__note">(Vorschau: Es wurde noch nichts versendet.)</p>
+</div>
+
+<style>
+  .form-card__done {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .form-card__done[hidden] {
+    display: none;
+  }
+</style>

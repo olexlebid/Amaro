@@ -1,0 +1,102 @@
+---
+// Five course levels as a staircase: every step starts further right (desktop),
+// so "where do we stand?" is answered by the layout itself.
+import SectionHead from "../shared/SectionHead.astro";
+
+const levels = [
+  { stage: "Schnellstart", title: "Crashkurs", text: "Schneller Einstieg vor dem Urlaub, der Familienfeier oder einfach so. Drei Abende, die ersten sicheren Schritte.", format: "3 × 75 Min." },
+  { stage: "Einsteiger", title: "Grundkurs für Paare", text: "Ihr fangt bei null an, gemeinsam. Die ersten Schritte in Standard und Latein, ohne Vergleich, ohne Druck.", format: "Fester Kursstart" },
+  { stage: "Grundausbildung", title: "Paarkurs", text: "Die komplette Grundausbildung in Standard und Latein, in sieben Terminen, im eigenen Tempo als Paar.", format: "7 × 75 Min." },
+  { stage: "Fortgeschritten", title: "Aufbaukurse", text: "Ihr könnt schon tanzen? Hier kommen neue Figuren, mehr Musikalität und der Feinschliff dazu.", format: "Einstieg unterjährig" },
+  { stage: "Club", title: "Clubprogramm", text: "Feste Woche, feste Gruppe, immer neue Feinheiten. Für Paare, die regelmäßig zusammen tanzen wollen.", format: "Wöchentlich" },
+];
+---
+
+<section class="levels section" aria-labelledby="levels-heading">
+  <div class="container container--inset">
+    <SectionHead
+      eyebrow="Kurse & Formate"
+      id="levels-heading"
+      title={["Vom ersten Schritt", "bis zum festen Tanzabend."]}
+      lead="Fünf Stufen, ein Paar. Ihr steigt da ein, wo ihr gerade steht, und wechselt, wann ihr wollt."
+    />
+    <ol class="levels__list">
+      {levels.map((level, index) => (
+        <li class="level" style={`--step:${index}`}>
+          <div class="level__head">
+            <p class="level__stage">{level.stage}</p>
+            <h3 class="level__title">{level.title}</h3>
+          </div>
+          <p class="level__text">{level.text}</p>
+          <p class="level__format">{level.format}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .levels__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .level {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) max-content;
+    gap: var(--space-4) var(--space-10);
+    align-items: center;
+    margin-left: calc(var(--step) * 5%);
+    padding: var(--space-6);
+    border-left: 2px solid var(--color-green-500);
+    border-top: 2px solid var(--color-green-500);
+  }
+
+  .level__stage {
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  .level__title {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: var(--font-title-200-line);
+  }
+
+  .level__text {
+    max-width: 34rem;
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+
+  .level__format {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .level {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      margin-left: calc(var(--step) * 2.5%);
+    }
+
+    .level__text {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .level {
+      grid-template-columns: minmax(0, 1fr);
+      margin-left: calc(var(--step) * 8px);
+      padding: var(--space-5) var(--space-4);
+    }
+
+    .level__text {
+      grid-row: auto;
+    }
+  }
+</style>

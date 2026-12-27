@@ -1,0 +1,185 @@
+---
+// Masterclass & Teams — hero → two ways in → record → dates → casting → FAQ → CTA.
+// Copy from the redesign draft (amaro-v2), layout on the main design system.
+import { Picture } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageHero from "../components/shared/PageHero.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import CheckList from "../components/shared/CheckList.astro";
+import FactRow from "../components/shared/FactRow.astro";
+import FaqSection from "../components/shared/FaqSection.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import Dates from "../components/masterclass/Dates.astro";
+import Casting from "../components/masterclass/Casting.astro";
+import heroImage from "../assets/masterclass/hero_crew_buehne.jpg";
+import openImage from "../assets/masterclass/offene_masterclass.jpg";
+import teamsImage from "../assets/masterclass/teams_sprung.jpg";
+import { withBase } from "../utils/with_base";
+
+const facts = [
+  { value: "18×", label: "Deutscher Meister", text: "Hip-Hop-Teams der Tanzschule Amaro" },
+  { value: "20+", label: "Jahre Erfahrung", text: "ADTV-Standard seit 2006 in Badenstedt" },
+  { value: "EM", label: "Bronze bei der EM", text: "Hip-Hop-Formation, Europameisterschaft" },
+  { value: "2–3×", label: "Training pro Woche", text: "auf Wettkampfniveau, vor Turnieren öfter" },
+];
+---
+
+<BaseLayout
+  title="Masterclass & Hip-Hop-Teams in Hannover — Tanzschule Amaro"
+  description="Intensivtraining, Wettkampf-Choreografien und Coaches mit Titeln: 18× Deutscher Meister, Bronze bei der EM. Offene Masterclasses und Casting für die Teams."
+>
+  <PageHero eyebrow="Masterclass & Teams" title={["Hier endet das Hobby.", "Hier beginnt das Team."]} image={heroImage} imagePosition="50% 35%">
+    Intensivtraining, Choreografien auf Wettkampfniveau und Coaches, die selbst auf dem Siegertreppchen standen.
+    <Fragment slot="actions">
+      <Button variant="primary" href="#casting">Fürs Team bewerben</Button>
+      <Button variant="tertiary" href="#termine">Aktuelle Masterclasses</Button>
+    </Fragment>
+  </PageHero>
+
+  <section class="ways section" aria-labelledby="ways-heading">
+    <div class="container container--inset">
+      <SectionHead eyebrow="Dein Einstieg" id="ways-heading" title={["Zwei Wege rein.", "Beide über den Tanzboden."]} />
+      <div class="ways__grid">
+        <article class="way">
+          <div class="way__media">
+            <Picture src={openImage} alt="Offenes Hip-Hop-Training im hellen Saal, vom Boden aus fotografiert" widths={[480, 800, 1280]} sizes="(max-width: 900px) 100vw, 680px" formats={["avif", "webp"]} fallbackFormat="jpg" />
+          </div>
+          <h3 class="way__title">Offene Masterclasses</h3>
+          <p class="way__text">
+            Intensivworkshops mit unseren Coaches und Gastchoreografen. Perfekt, um dein Level zu testen und neue Styles
+            mitzunehmen.
+          </p>
+          <CheckList items={["Ein Termin, ein Ticket", "Keine Mitgliedschaft nötig", "Neue Styles, neue Leute"]} />
+          <Button variant="tertiary" href="#termine">Masterclasses ansehen</Button>
+        </article>
+        <article class="way way--teams">
+          <div class="way__media">
+            <Picture src={teamsImage} alt="Hip-Hop-Team springt beim Training gleichzeitig in die Luft" widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 480px" formats={["avif", "webp"]} fallbackFormat="jpg" />
+          </div>
+          <h3 class="way__title">Die Teams</h3>
+          <p class="way__text">
+            Unsere Wettkampfformationen trainieren zwei- bis dreimal pro Woche und bereiten sich auf Turniere wie das
+            Bundesfinale „Tanzen in der Schule“ vor.
+          </p>
+          <CheckList items={["2–3× Training pro Woche", "Turniere & Shows", "Einstieg nur übers Casting"]} />
+          <Button variant="tertiary" href="#casting">Fürs Team bewerben</Button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="record section section--dark" aria-labelledby="record-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Die Bilanz"
+        id="record-heading"
+        title={["Zahlen, die man", "nicht wegtanzt."]}
+        lead="Trainier mit denen, die schon gewonnen haben. Platz 1 und 4 beim Bundesfinale „Tanzen in der Schule“ in Frankfurt, mit den Teams von Choreograf Samir Khan."
+      />
+      <FactRow items={facts} />
+      <div class="record__foot">
+        <p>Auftritte, Turniere, Backstage: Sieh selbst, worüber wir reden.</p>
+        <Button variant="tertiary" href={withBase("/mediathek")}>Zur Mediathek</Button>
+      </div>
+    </div>
+  </section>
+
+  <Dates />
+  <Casting />
+
+  <FaqSection category="teams" eyebrow="FAQ" title="Kurz beantwortet." address="du" />
+
+  <CtaPanel
+    tone="dark"
+    title={["Der nächste Pokal hat", "noch keinen Namen drauf."]}
+    text="Buch dir eine Masterclass oder bewirb dich fürs Team. Kein Vitamin B, nur dein Können."
+  >
+    <Button variant="primary" href="#casting">Bewerbung zum Casting</Button>
+    <Button variant="tertiary" href="#termine">Masterclasses ansehen</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .ways {
+    padding-top: clamp(4rem, 14vh, 8rem);
+  }
+
+  /* Deliberately unequal: the open door is wide, the casting door is narrow
+     and starts lower. */
+  .ways__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: var(--space-10) var(--space-16);
+    align-items: start;
+  }
+
+  .way {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+  }
+
+  .way--teams {
+    margin-top: clamp(0rem, 9vw, 8rem);
+  }
+
+  .way__media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .way--teams .way__media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .way__media :global(picture),
+  .way__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .way--teams .way__media :global(img) {
+    object-position: 52% 50%;
+  }
+
+  .way__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.75rem, 3vw, var(--font-title-400-size));
+    line-height: 1.05em;
+  }
+
+  .way__text {
+    max-width: 34rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .record__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-top: var(--space-10);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .ways__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .way--teams {
+      margin-top: 0;
+    }
+
+    .way--teams .way__media {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

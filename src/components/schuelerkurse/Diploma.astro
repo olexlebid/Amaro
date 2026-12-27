@@ -1,0 +1,85 @@
+---
+// Four course stages that grow towards the diploma: each column is taller than
+// the one before, the bronze course carries the colour.
+import SectionHead from "../shared/SectionHead.astro";
+
+const stages = [
+  { title: "Grundkurs", text: "Die ersten Schritte, einfache Rhythmen, dein Einstieg in die Welt des Gesellschaftstanzes." },
+  { title: "Fortgeschritten", text: "Neue Figuren, mehr Sicherheit, mehr Style auf dem Parkett." },
+  { title: "Bronzekurs", text: "Die Vorbereitung auf dein erstes offizielles Tanzdiplom: die Bronzeprüfung.", highlight: true },
+  { title: "Clubtanz", text: "Für alle, die weitermachen wollen: ein fester Klub für Absolventen, die regelmäßig zusammen trainieren." },
+];
+---
+
+<section class="diploma section" aria-labelledby="diploma-heading">
+  <div class="container container--inset">
+    <SectionHead
+      eyebrow="Kursaufbau"
+      id="diploma-heading"
+      title={["Dein Weg", "zum Tanzdiplom."]}
+      lead="Vier Stufen, eine Gruppe, die mitwächst. Du startest bei null und hörst auf, wann du willst. Oder gar nicht."
+    />
+    <ol class="diploma__list">
+      {stages.map((stage, index) => (
+        <li class:list={["diploma__stage", stage.highlight && "diploma__stage--highlight"]} style={`--rise:${index}`}>
+          <h3 class="diploma__title">{stage.title}</h3>
+          <p class="diploma__text">{stage.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .diploma__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    align-items: end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .diploma__stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-height: calc(15rem + var(--rise) * 3.5rem);
+    padding: var(--space-6);
+    border-radius: 16px;
+    background: var(--color-grey-200);
+  }
+
+  .diploma__stage--highlight {
+    background: var(--color-orange-500);
+  }
+
+  .diploma__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    line-height: 1.1em;
+  }
+
+  .diploma__text {
+    line-height: 1.4em;
+    color: var(--color-text-muted-on-grey);
+  }
+
+  .diploma__stage--highlight .diploma__text {
+    color: var(--color-grey-900);
+  }
+
+  @media (max-width: 1000px) {
+    .diploma__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Stacked, the growth turns sideways. */
+    .diploma__stage {
+      min-height: 0;
+      margin-right: calc((3 - var(--rise)) * 5%);
+    }
+  }
+</style>

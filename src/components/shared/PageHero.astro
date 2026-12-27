@@ -1,0 +1,176 @@
+---
+// Cover hero of the course/offer pages: full-bleed photo under a dark overlay,
+// eyebrow + H1 above a hairline, intro + actions below it. Pattern taken over
+// 1:1 from the approved Kindertanz & Hip-Hop hero.
+//
+// Slots: default = intro text, "actions" = buttons (tertiary turns white here),
+// "media" = extra layer over the photo (e.g. the light switcher on /eventlocation).
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+
+interface Props {
+  eyebrow: string;
+  // One entry per line of the H1; lines may still wrap on small screens.
+  title: string[];
+  image: ImageMetadata;
+  // object-position of the photo, e.g. "70% 40%".
+  imagePosition?: string;
+}
+
+const { eyebrow, title, image, imagePosition = "50% 50%" } = Astro.props;
+---
+
+<section class="page-hero" data-page-hero>
+  <div class="page-hero__media" data-page-hero-media>
+    <Picture
+      src={image}
+      alt=""
+      widths={[640, 1024, 1600, 2400].filter((width) => width <= image.width)}
+      sizes="100vw"
+      formats={["avif", "webp"]}
+      fallbackFormat="jpg"
+      loading="eager"
+      fetchpriority="high"
+      style={`object-position:${imagePosition}`}
+    />
+  </div>
+  <div class="page-hero__overlay"></div>
+  <slot name="media" />
+
+  <div class="container container--inset page-hero__content">
+    <div class="page-hero__top">
+      <p class="page-hero__eyebrow">{eyebrow}</p>
+      <h1 class="page-hero__heading" data-page-heading>
+        {title.map((line) => <span class="page-hero__line">{line}{" "}</span>)}
+      </h1>
+    </div>
+
+    <div class="page-hero__bottom">
+      <p class="page-hero__text"><slot /></p>
+      <div class="page-hero__actions"><slot name="actions" /></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/page_motion";
+</script>
+
+<style>
+  .page-hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    background: var(--color-grey-900);
+  }
+
+  .page-hero__media,
+  .page-hero__overlay {
+    position: absolute;
+    inset: 0;
+  }
+
+  .page-hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* 60% like the approved hero, a touch lighter towards the top right so the
+     photo still reads. White text stays above 4.5:1 on the brightest photo. */
+  .page-hero__overlay {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0.5));
+  }
+
+  .page-hero__content {
+    position: relative;
+    width: 100%;
+    padding-bottom: 3.5rem;
+    color: var(--color-grey-100);
+  }
+
+  .page-hero__top {
+    margin-bottom: clamp(var(--space-10), 12vh, 8rem);
+  }
+
+  .page-hero__eyebrow {
+    margin-bottom: var(--space-6);
+    font-weight: var(--font-title-weight);
+    letter-spacing: 0.04em;
+    color: var(--color-green-300);
+  }
+
+  .page-hero__heading {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, min(11.54vh, 6.25vw), 7.5rem);
+    line-height: 0.95em;
+    text-wrap: balance;
+  }
+
+  .page-hero__line {
+    display: block;
+  }
+
+  .page-hero__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-16);
+    padding-top: var(--space-8);
+    border-top: 1px solid color-mix(in srgb, var(--color-grey-50) 30%, transparent);
+  }
+
+  .page-hero__text {
+    max-width: 30rem;
+  }
+
+  .page-hero__actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  /* Tertiary is a dark-on-light link by default; flip it for the photo. */
+  .page-hero :global(.button--tertiary) {
+    color: var(--color-grey-50);
+    border-bottom-color: var(--color-grey-50);
+  }
+
+  .page-hero :global(.button:focus-visible) {
+    outline-color: var(--color-focus-on-dark);
+  }
+
+  @media (max-width: 900px) {
+    .page-hero {
+      height: auto;
+      min-height: 100svh;
+    }
+
+    .page-hero__content {
+      padding-top: calc(var(--space-20) + var(--space-10)); /* clears the floating header */
+      padding-bottom: var(--space-10);
+    }
+
+    .page-hero__top {
+      margin-bottom: var(--space-10);
+    }
+
+    .page-hero__heading {
+      font-size: clamp(2.25rem, 11vw, 4.5rem);
+      overflow-wrap: break-word;
+      hyphens: manual;
+    }
+
+    .page-hero__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-6);
+    }
+  }
+</style>

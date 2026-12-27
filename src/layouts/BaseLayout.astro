@@ -5,8 +5,10 @@ import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/utilities.css";
+import "../styles/forms.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import BookingSheet from "../components/BookingSheet.astro";
 import Preloader from "../components/Preloader.astro";
 import SmoothScroll from "../components/SmoothScroll.astro";
 import ogImageSource from "../assets/og_image.jpg";
@@ -22,9 +24,11 @@ interface Props {
   // video/photo, header uses light text) or "light" (cream page background —
   // header uses dark text/logo until it collapses into its dark pill on scroll).
   headerSurface?: "dark" | "light";
+  // Keeps placeholder pages (legal texts pending, 404) out of search results.
+  noindex?: boolean;
 }
 
-const { title, description, ogTitle = title, ogDescription = description, headerSurface = "dark" } = Astro.props;
+const { title, description, ogTitle = title, ogDescription = description, headerSurface = "dark", noindex = false } = Astro.props;
 
 // Same preview image on every page for now — no per-page override exists yet.
 const ogImage = await getImage({ src: ogImageSource, format: "jpg" });
@@ -44,7 +48,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={pageUrl} />
     <title>{title}</title>
     {/* GitHub Pages preview must not compete with the real site in search results. */}
-    {import.meta.env.PUBLIC_PREVIEW && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || import.meta.env.PUBLIC_PREVIEW) && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Amaro" />
@@ -73,5 +77,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site);
     <!-- Landmark lives here (not in each page) so every page gets the skip-link target. -->
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+    <!-- Request form behind every "Probestunde"/"Termin" button, incl. the header. -->
+    <BookingSheet />
   </body>
 </html>

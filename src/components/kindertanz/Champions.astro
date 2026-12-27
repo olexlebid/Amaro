@@ -1,0 +1,81 @@
+---
+// "Schule der Champions": trophies photo + titles, link to the team page.
+import { Picture } from "astro:assets";
+import Button from "../Button.astro";
+import FactRow from "../shared/FactRow.astro";
+import trophies from "../../assets/kindertanz/pokale.jpg";
+import { withBase } from "../../utils/with_base";
+
+const facts = [
+  { value: "18×", label: "Deutscher Meister", text: "Hip-Hop-Teams der Tanzschule Amaro" },
+  { value: "EM", label: "Bronze bei der EM", text: "Hip-Hop-Formation, Europameisterschaft" },
+  { value: "1. & 4.", label: "Bundesfinale Frankfurt", text: "„Tanzen in der Schule“, Teams von Choreograf Samir Khan" },
+];
+---
+
+<section class="champions section section--dark" aria-labelledby="champions-heading">
+  <div class="container container--inset">
+    <div class="champions__grid">
+      <div class="champions__copy">
+        <h2 class="champions__title" id="champions-heading">Von Badenstedt bis aufs Sieger&shy;treppchen.</h2>
+        <p class="champions__text">
+          Dein Kind trainiert bei Leuten, die wissen, wie man von der ersten Probestunde bis zum großen Auftritt kommt.
+          Ob es diesen Weg gehen will, entscheidet es selbst. Der Spaß kommt immer zuerst, die Pokale sind Bonus.
+        </p>
+        <Button variant="white" href={withBase("/team")}>Unsere Trainer kennenlernen</Button>
+      </div>
+      <div class="champions__media">
+        <Picture src={trophies} alt="Pokale im Scheinwerferlicht" widths={[480, 800, 1200].filter((width) => width <= trophies.width)} sizes="(max-width: 900px) 100vw, 480px" formats={["avif", "webp"]} fallbackFormat="jpg" />
+      </div>
+    </div>
+    <FactRow items={facts} />
+  </div>
+</section>
+
+<script>
+  import "../../scripts/page_motion";
+</script>
+
+<style>
+  .champions__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-10) var(--space-16);
+    align-items: end;
+    margin-bottom: clamp(var(--space-10), 6vw, var(--space-20));
+  }
+
+  .champions__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, 6.4vw, 6rem);
+    line-height: 0.96em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .champions__text {
+    max-width: 34rem;
+    margin-block: var(--space-8);
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .champions__media {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .champions__media :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (max-width: 900px) {
+    .champions__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

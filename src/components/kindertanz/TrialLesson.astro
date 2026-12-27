@@ -1,0 +1,128 @@
+---
+// "So läuft die erste Stunde": the four stages stack on top of each other while
+// scrolling (position: sticky only, no script; a plain list on small screens).
+const stages = [
+  { when: "Ankommen", title: "Hallo sagen", text: "Kommt zehn Minuten früher. Bequeme Kleidung, saubere Turnschuhe ohne abfärbende Sohle, Trinkflasche. Mehr braucht’s nicht." },
+  { when: "Aufwärmen", title: "Aus Fremden wird eine Crew", text: "Mit Spielen im Kreis tauen alle schnell auf. Kleine Gruppen, niemand muss allein vortanzen." },
+  { when: "Erste Moves", title: "Die erste Mini-Choreo", text: "Schritt für Schritt, im Takt, zu Musik, die dein Kind kennt. Fehler? Gehören dazu." },
+  { when: "Zeigen", title: "Zeigen & strahlen", text: "Zum Schluss tanzen alle zusammen. Bei der Probestunde darfst du gern zuschauen." },
+];
+---
+
+<section class="trial section section--tint" aria-labelledby="trial-heading">
+  <div class="container container--inset trial__grid">
+    <div class="trial__head">
+      <p class="trial__eyebrow u-upper-200">Die Probestunde</p>
+      <h2 class="trial__title" id="trial-heading">So läuft die erste Stunde.</h2>
+      <p class="trial__lead">Null Stress: So weißt du schon vorher, was dein Kind erwartet. Und dein Kind auch.</p>
+    </div>
+    <ol class="trial__stack">
+      {stages.map((stage, index) => (
+        <li class="trial__stage" style={`--index:${index}`}>
+          <p class="trial__when">{stage.when}</p>
+          <h3 class="trial__stage-title">{stage.title}</h3>
+          <p class="trial__text">{stage.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .trial__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-10) var(--space-16);
+    align-items: start;
+  }
+
+  .trial__eyebrow {
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .trial__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, 5.56vw, var(--font-title-600-size));
+    line-height: var(--font-title-600-line);
+    text-wrap: balance;
+  }
+
+  .trial__lead {
+    max-width: 28rem;
+    margin-top: var(--space-6);
+    font-size: 1.125rem;
+    line-height: 1.45em;
+    color: var(--color-text-muted);
+  }
+
+  .trial__stack {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trial__stage {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5) var(--space-8) var(--space-8);
+    border-radius: 16px;
+    background: var(--color-green-50);
+  }
+
+  .trial__stage:nth-child(2) {
+    background: var(--color-green-100);
+  }
+
+  .trial__stage:nth-child(3) {
+    background: var(--color-green-200);
+  }
+
+  .trial__stage:nth-child(4) {
+    background: var(--color-green-300);
+  }
+
+  .trial__when {
+    margin-bottom: var(--space-8);
+    font-weight: 700;
+    font-size: 1.125rem;
+  }
+
+  .trial__stage-title {
+    margin-top: auto;
+    margin-bottom: var(--space-3);
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.75rem, 2.8vw, var(--font-title-400-size));
+    line-height: var(--font-title-400-line);
+    text-wrap: balance;
+  }
+
+  .trial__text {
+    max-width: 30rem;
+    font-size: 1.125rem;
+    line-height: 1.4em;
+  }
+
+  /* Each card stops one label lower than the last, so the finished stack still
+     shows every stage name. Needs enough height for the whole stack. */
+  @media (min-width: 901px) and (min-height: 680px) {
+    .trial__head {
+      position: sticky;
+      top: 7.5rem;
+    }
+
+    .trial__stage {
+      position: sticky;
+      top: calc(7.5rem + var(--index) * 4rem);
+      min-height: 19rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .trial__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

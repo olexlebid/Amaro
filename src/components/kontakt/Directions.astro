@@ -1,0 +1,176 @@
+---
+// Address, photo of the real hall and a 2-click OpenStreetMap embed: nothing is
+// requested from openstreetmap.org before the visitor asks for the map (CLAUDE.md §9).
+import { Picture } from "astro:assets";
+import Button from "../Button.astro";
+import Icon from "../icons/Icon.astro";
+import hall from "../../assets/kontakt/saal_spiegelwand.jpg";
+import { contact } from "../../data/contact";
+
+const routeUrl = "https://www.openstreetmap.org/search?query=Badenstedter%20Str.%20132%2C%2030455%20Hannover";
+---
+
+<section class="directions section" aria-labelledby="directions-heading">
+  <div class="container container--inset">
+    <h2 class="directions__title" id="directions-heading">So findest du zu uns.</h2>
+    <div class="directions__grid">
+      <div class="directions__photo">
+        <Picture src={hall} alt="Heller Tanzsaal der Tanzschule Amaro mit Spiegelwand und Holzboden" widths={[480, 800, 1174]} sizes="(max-width: 900px) 100vw, 420px" formats={["avif", "webp"]} fallbackFormat="jpg" />
+      </div>
+      <div class="directions__copy">
+        <address class="directions__address">
+          {contact.street}<br />{contact.city}<br />Centerplan 26, 2. OG
+        </address>
+        <ul class="directions__list">
+          <li><Icon name="parking" /><span><strong>Kein Parkplatz-Suchen.</strong> Direkt vor unserer Tür wartet eine große kostenlose Parkfläche.</span></li>
+          <li><Icon name="pin" /><span><strong>Mit Bus oder Bahn.</strong> Linie und Haltestelle folgen.</span></li>
+        </ul>
+        <Button variant="tertiary" href={routeUrl} target="_blank" rel="noopener noreferrer">Route planen</Button>
+      </div>
+      <div class="directions__map" data-map>
+        <h3 class="directions__map-title">Karte anzeigen</h3>
+        <p class="directions__map-text">
+          Mit einem Klick lädst du Kartendaten von OpenStreetMap. Dabei wird deine IP-Adresse verarbeitet.
+        </p>
+        <Button variant="secondary" icon="none" data-map-load>Karte aktivieren</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 2-click consent: the iframe is created only after the click.
+  document.querySelector("[data-map-load]")?.addEventListener("click", (event) => {
+    const box = (event.currentTarget as HTMLElement).closest<HTMLElement>("[data-map]");
+    if (!box) return;
+    const frame = document.createElement("iframe");
+    frame.title = "Karte: Tanzschule Amaro, Badenstedter Str. 132, Hannover";
+    frame.referrerPolicy = "no-referrer";
+    frame.tabIndex = 0;
+    frame.src =
+      "https://www.openstreetmap.org/export/embed.html?bbox=9.6575%2C52.3655%2C9.6805%2C52.3755&layer=mapnik&marker=52.3705%2C9.6690";
+    box.replaceChildren(frame);
+    frame.focus();
+  });
+</script>
+
+<style>
+  .directions {
+    padding-top: clamp(4rem, 13vh, 7.5rem);
+  }
+
+  .directions__title {
+    margin-bottom: clamp(var(--space-10), 5vw, var(--space-19));
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.5rem, 8.4vw, 8rem);
+    line-height: 0.92em;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .directions__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .directions__photo,
+  .directions__map {
+    min-height: 26rem;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .directions__photo :global(picture),
+  .directions__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .directions__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-inline: var(--space-4);
+  }
+
+  .directions__address {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-200-size);
+    line-height: 1.2em;
+    font-style: normal;
+  }
+
+  .directions__list {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+    list-style: none;
+  }
+
+  .directions__list li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .directions__list strong {
+    color: var(--color-text);
+  }
+
+  .directions__map {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    background: var(--color-green-100);
+  }
+
+  .directions__map:not(:has(iframe)) {
+    padding: var(--space-6);
+  }
+
+  .directions__map :global(iframe) {
+    flex: 1;
+    width: 100%;
+    border: 0;
+  }
+
+  .directions__map-title {
+    font-weight: var(--font-title-weight);
+    font-size: var(--font-title-100-size);
+    line-height: var(--font-title-100-line);
+  }
+
+  .directions__map-text {
+    line-height: 1.4em;
+  }
+
+  @media (max-width: 900px) {
+    .directions__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .directions__photo,
+    .directions__map {
+      min-height: 20rem;
+    }
+
+    .directions__photo {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
+
+    .directions__copy {
+      padding-inline: 0;
+    }
+  }
+</style>

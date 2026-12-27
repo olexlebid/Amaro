@@ -1,0 +1,133 @@
+---
+// Hochzeitstanz — hero → honest intro → packages → 12-week countdown → reviews → FAQ → CTA.
+// Copy taken over from the redesign draft (amaro-v2), layout on the main design system.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import PageHero from "../components/shared/PageHero.astro";
+import SectionHead from "../components/shared/SectionHead.astro";
+import FactRow from "../components/shared/FactRow.astro";
+import PriceCards from "../components/shared/PriceCards.astro";
+import Reviews from "../components/shared/Reviews.astro";
+import FaqSection from "../components/shared/FaqSection.astro";
+import CtaPanel from "../components/shared/CtaPanel.astro";
+import Timeline from "../components/hochzeitstanz/Timeline.astro";
+import heroImage from "../assets/hochzeitstanz/hero_erster_tanz.jpg";
+import { rowOne, rowTwo } from "../data/reviews";
+import { booking } from "../utils/booking";
+
+const packages = [
+  { title: "Hochzeits-Crashkurs", meta: "3 Termine à 75 Minuten", price: "180 €*", text: "Die Basics von Langsamem Walzer oder Discofox, kompakt an drei Abenden. Für Paare kurz vor dem großen Tag." },
+  { title: "Hochzeitskurs", meta: "7 Termine à 75 Minuten", price: "340 €*", text: "Mehr Figuren, mehr Sicherheit, mehr Zeit zum Üben. Ihr tanzt nicht nur den Eröffnungstanz, sondern den ganzen Abend." },
+  { title: "Privatstunden", meta: "75 Minuten · nur ihr zwei", price: "90 €*", text: "Eure eigene Choreo zu eurem Song, abgestimmt auf Kleid, Location und euer Tempo. Termine nach eurem Kalender." },
+  { title: "Hochzeits-Paket", meta: "3 Privatstunden à 75 Minuten", price: "280 €*", text: "Drei Privatstunden plus professioneller Musikschnitt. Wir kürzen und mischen euren Song passgenau zur Choreo.", featured: true, badge: "Musikschnitt inklusive" },
+];
+
+const facts = [
+  { value: "0", label: "Vorerfahrung nötig", text: "Die Choreo passt sich euch an, nicht umgekehrt." },
+  { value: "1 Song", label: "eure Choreografie", text: "Zu eurem Lieblingssong, abgestimmt auf Kleid und Location." },
+  { value: "20 Jahre", label: "Paare auf dem Parkett", text: "ADTV-Tanzschule in Hannover-Badenstedt, seit 2006." },
+];
+
+// Reviews of couples who prepared their wedding dance here.
+const weddingReviews = [rowOne[1], rowTwo[2], rowTwo[0]];
+---
+
+<BaseLayout
+  title="Hochzeitstanz in Hannover — Tanzschule Amaro"
+  description="Euer Hochzeitstanz zu eurem Lieblingssong: Crashkurs, Hochzeitskurs, Privatstunden und Hochzeits-Paket mit Musikschnitt. ADTV-Tanzschule Amaro in Hannover-Badenstedt."
+>
+  <PageHero eyebrow="Hochzeitstanz" title={["Euer erster Tanz.", "Ohne Panik."]} image={heroImage} imagePosition="50% 72%">
+    Wir choreografieren euren Hochzeitstanz zu eurem Lieblingssong. Auch wenn ihr noch nie zusammen getanzt habt und auch
+    wenn der große Tag schon bald ist.
+    <Fragment slot="actions">
+      <Button variant="primary" {...booking("termin", "Hochzeitstanz")}>Termin anfragen</Button>
+      <Button variant="tertiary" href="#pakete">Pakete ansehen</Button>
+    </Fragment>
+  </PageHero>
+
+  <section class="honest section" aria-labelledby="honest-heading">
+    <div class="container container--inset">
+      <h2 class="honest__quote" id="honest-heading">„Wir können beide nicht tanzen.“</h2>
+      <div class="honest__columns">
+        <p class="honest__lead">
+          Das sagt fast jedes Paar beim ersten Termin. Drei Wochen später dreht ihr euch sicher durch die erste Figur, und
+          keiner muss mehr auf die Füße schauen.
+        </p>
+        <p class="honest__text">
+          Ihr braucht kein Talent und keine Vorerfahrung. Ihr braucht euren Song, ein paar Termine und einen Trainer, der
+          schon hunderte Paare auf den ersten Tanz vorbereitet hat.
+        </p>
+      </div>
+      <FactRow items={facts} />
+    </div>
+  </section>
+
+  <section class="packages section" id="pakete" aria-labelledby="packages-heading">
+    <div class="container container--inset">
+      <SectionHead
+        eyebrow="Hochzeits-Pakete"
+        id="packages-heading"
+        title={["Vier Wege zum", "ersten Tanz."]}
+        lead="Alle Preise stehen hier. Keine versteckten Kosten, keine Beratungshotline nötig."
+      />
+      <PriceCards items={packages} cta="Termin anfragen" note="*Platzhalter-Preise, finale Preise folgen." />
+    </div>
+  </section>
+
+  <Timeline />
+
+  <Reviews
+    eyebrow="Real Weddings"
+    title={["Paare, die es", "hinter sich haben."]}
+    lead="Vom klassischen Walzer bis zur Überraschungs-Choreo mit Stilbruch."
+    reviews={weddingReviews}
+  />
+
+  <FaqSection category="hochzeit" eyebrow="Paar-FAQ" title="Was Paare uns vor dem ersten Termin fragen." />
+
+  <CtaPanel
+    title={["Der Song steht.", "Der Rest ist unser Job."]}
+    text="Fragt jetzt euren Termin an, und der erste Tanz wird der entspannteste Punkt auf eurer Hochzeits-Checkliste."
+  >
+    <Button variant="white" {...booking("termin", "Hochzeitstanz")}>Termin anfragen</Button>
+  </CtaPanel>
+</BaseLayout>
+
+<style>
+  .honest {
+    padding-top: clamp(4rem, 16vh, var(--space-38));
+  }
+
+  .honest__quote {
+    max-width: 9em;
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.75rem, 9vw, 8.5rem);
+    line-height: 0.92em;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .honest__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-16);
+    margin-block: var(--space-16);
+    margin-left: 25%;
+    font-size: var(--font-body-400-size);
+    line-height: 1.35em;
+    text-wrap: pretty;
+  }
+
+  .honest__text {
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .honest__columns {
+      grid-template-columns: minmax(0, 1fr);
+      margin-block: var(--space-10);
+      margin-left: 0;
+      font-size: 1.125rem;
+    }
+  }
+</style>

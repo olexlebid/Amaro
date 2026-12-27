@@ -1,0 +1,74 @@
+---
+// Ordered "how it works" list. The numbers are real sequence information
+// (native <ol> semantics), not decoration.
+interface Props {
+  steps: { title: string; text: string }[];
+}
+---
+
+<ol class="step-list">
+  {Astro.props.steps.map((step, index) => (
+    <li class="step-list__item">
+      <span class="step-list__number" aria-hidden="true">{index + 1}</span>
+      <div>
+        <h3 class="step-list__title">{step.title}</h3>
+        <p class="step-list__text">{step.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .step-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step-list__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-bottom: var(--space-8);
+  }
+
+  .step-list__item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Connector between the numbers. */
+  .step-list__item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 40px;
+    bottom: 0;
+    left: 19px;
+    width: 2px;
+    background: var(--color-line);
+  }
+
+  .step-list__number {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
+    font-weight: var(--font-title-weight);
+  }
+
+  .step-list__title {
+    margin-bottom: var(--space-1);
+    padding-top: 8px;
+    font-weight: var(--font-title-weight);
+    font-size: 1.25rem;
+    line-height: 1.2em;
+  }
+
+  .step-list__text {
+    line-height: 1.4em;
+    color: var(--color-text-muted);
+  }
+</style>
