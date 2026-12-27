@@ -159,6 +159,7 @@ npm run preview  # preview production build locally
 
 ## 13. Деплой і запуск
 
+- **⏸ Netlify на паузі (з 27.12.2026).** Нічого не деплоїти на Netlify (ні CLI, ні API/MCP, ні автодеплой), доки я прямо не скажу відновити. Уся робота — тільки в GitHub. Поки репо підключене до Netlify, у заголовок кожного коміту додавати `[skip netlify]`. Два пункти нижче діятимуть після відновлення.
 - Preview: кожен PR отримує окремий URL → показую клієнту на погодження.
 - Production: merge у `main` → автодеплой.
 - Запуск: старий WordPress працює до останнього дня → перевірка редиректів → зміна DNS в IONOS → Search Console + новий sitemap.
@@ -183,3 +184,4 @@ npm run preview  # preview production build locally
 | [10.10.2026] | Світлий варіант хедера: `BaseLayout headerSurface="light"` → `Header surface="light"` (темний текст/лого `amaro-logo-dark.svg`, сірий Login, чорний Probestunde до скролу; скролена пілюля без змін). Застосовано на `/blog`; верх блогу переверстано за референсом дизайнера (центрований зелений eyebrow «Neuigkeiten», H1 title-800, фільтр по центру). Footer «Aktuelles» → `/blog` | Дизайнер надав мокап блогу з темним навбаром на кремовому фоні — скасовує відхилення P0-16 (docs/accessibility.md). Eyebrow — green-600, не green-500 з мокапа (контраст ≥ 4.5:1) |
 | [10.10.2026] | Нова колекція `groups` (`src/content/groups/*.json`, `course` → `reference("courses")`): вікові групи курсу (Kindertanz, HipHop Mini-Kids … Classic) для секції «Die Gruppen». `trainer`/`termin`/`price` поки текстом — підуть зі `schedule`/`team`, коли власники отримають їх у Keystatic | Групи — дочірні сутності курсу, інші сторінки (Schülerkurse тощо) використають ту саму модель; не чіпаємо `schedule`/`team` (§11.6) |
 | [10.10.2026] | Side-sheet з формою (`BookingSheet.astro`): нативний `<dialog>` + чистий CSS у візуальній мові shadcn/ui (Sheet, Input, Label, Checkbox), **без** встановлення shadcn | shadcn = React + Tailwind + Radix, а стек проєкту (§3) — Astro без Tailwind; нативний `<dialog>` дає той самий a11y (фокус-трап, Esc, inert). Форма поки нічого не відправляє — буде підключена до Nimbus Cloud. `Button.astro` тепер приймає `data-*`/`aria-*` і `type`; `.container--inset` (108px на 1440) — спільний відступ сторінок напрямків |
+| [27.12.2026] | Деплой на Netlify призупинено, уся робота поки що тільки в GitHub; коміти з `[skip netlify]` у заголовку (див. §13) | Рішення дизайнера: поточну версію на tanzschule-amaro.netlify.app поки не чіпаємо, поки переносимо ідеї з редизайну `amaro-v2` |
