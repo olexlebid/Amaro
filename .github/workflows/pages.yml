@@ -1,0 +1,39 @@
+# Builds the Astro site and publishes it to GitHub Pages (design preview while Netlify is paused).
+# Requires: repo Settings -> Pages -> Source = "GitHub Actions".
+name: GitHub Pages preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only the newest commit needs to go live.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://olexlebid.github.io
+      BASE_PATH: /Amaro
+      PUBLIC_PREVIEW: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

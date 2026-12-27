@@ -8,6 +8,7 @@ import idoLogo from "../assets/partner-logos/ido_logo.png";
 import tafLogo from "../assets/partner-logos/taf_logo.png";
 import datLogo from "../assets/partner-logos/dat_logo.png";
 import hygieneLogo from "../assets/partner-logos/hygiene_logo.png";
+import { withBase } from "../utils/with_base";
 
 const currentYear = new Date().getFullYear();
 
@@ -55,13 +56,13 @@ const partnerLogos = [
 
 <footer class="footer">
   <div class="footer__watermark" aria-hidden="true">
-    <img src="/logo/amaro-logo-dark.svg" alt="" />
+    <img src={withBase("/logo/amaro-logo-dark.svg")} alt="" />
   </div>
 
   <div class="section footer__content">
     <div class="container footer__grid">
       <div class="footer__about">
-        <img class="footer__logo" src="/logo/amaro-logo-dark.svg" alt="Tanzschule Amaro" width="103" height="48" />
+        <img class="footer__logo" src={withBase("/logo/amaro-logo-dark.svg")} alt="Tanzschule Amaro" width="103" height="48" />
         <address class="footer__address">
           <p>ADTV-Tanzschule Amaro</p>
           <p>Badenstedter Str. 132,<br />30455 Hannover</p>
@@ -79,7 +80,7 @@ const partnerLogos = [
             {column.links.map((link) => {
               // Plain strings are placeholders ("#") for pages that don't exist yet.
               const { label, href } = typeof link === "string" ? { label: link, href: "#" } : link;
-              return <li><a href={href}>{label}</a></li>;
+              return <li><a href={withBase(href)}>{label}</a></li>;
             })}
           </ul>
         </nav>

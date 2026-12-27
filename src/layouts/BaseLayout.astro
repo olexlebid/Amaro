@@ -10,6 +10,7 @@ import Footer from "../components/Footer.astro";
 import Preloader from "../components/Preloader.astro";
 import SmoothScroll from "../components/SmoothScroll.astro";
 import ogImageSource from "../assets/og_image.jpg";
+import { withBase } from "../utils/with_base";
 
 interface Props {
   title: string;
@@ -36,12 +37,14 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256x256.png" />
-    <link rel="apple-touch-icon" href="/favicon-256x256.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase("/favicon-32x32.png")} />
+    <link rel="icon" type="image/png" sizes="256x256" href={withBase("/favicon-256x256.png")} />
+    <link rel="apple-touch-icon" href={withBase("/favicon-256x256.png")} />
     <meta name="description" content={description} />
     <link rel="canonical" href={pageUrl} />
     <title>{title}</title>
+    {/* GitHub Pages preview must not compete with the real site in search results. */}
+    {import.meta.env.PUBLIC_PREVIEW && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Amaro" />
@@ -59,8 +62,8 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
     <!-- Preload the two weights used above the fold (body text + hero H1/uppercase labels) -->
-    <link rel="preload" href="/fonts/RethinkSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/RethinkSans-ExtraBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={withBase("/fonts/RethinkSans-Medium.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={withBase("/fonts/RethinkSans-ExtraBold.woff2")} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#main">Zum Inhalt springen</a>

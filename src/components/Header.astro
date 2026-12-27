@@ -18,6 +18,7 @@
 import Button from "./Button.astro";
 import ArrowIcon from "./icons/ArrowIcon.astro";
 import DropdownIcon from "./icons/DropdownIcon.astro";
+import { withBase } from "../utils/with_base";
 
 interface Props {
   // Page surface under the header — see BaseLayout `headerSurface`.
@@ -85,10 +86,10 @@ const uberUnsItems = [
 
   <div class="header__container container">
     <nav class="header__navbar" data-navbar aria-label="Hauptnavigation">
-      <a class="header__logo" href="/" aria-label="Tanzschule Amaro — Startseite">
-        <img class="header__logo-img header__logo-img--white" src="/logo/amaro-logo-white.svg" alt="" width="86" height="40" />
+      <a class="header__logo" href={withBase("/")} aria-label="Tanzschule Amaro — Startseite">
+        <img class="header__logo-img header__logo-img--white" src={withBase("/logo/amaro-logo-white.svg")} alt="" width="86" height="40" />
         {surface === "light" && (
-          <img class="header__logo-img header__logo-img--dark" src="/logo/amaro-logo-dark.svg" alt="" width="86" height="40" />
+          <img class="header__logo-img header__logo-img--dark" src={withBase("/logo/amaro-logo-dark.svg")} alt="" width="86" height="40" />
         )}
       </a>
 
@@ -139,7 +140,7 @@ const uberUnsItems = [
           <div class="tanzkurse-grid">
             <div class="tanzkurse-col">
               {tanzkurseCol1.map((item) => (
-                <a class="tanzkurse-card" href={item.href}>
+                <a class="tanzkurse-card" href={withBase(item.href)}>
                   <div class="tanzkurse-card__head">
                     <span class="tanzkurse-card__badge" aria-hidden="true"><DropdownIcon name={item.icon} /></span>
                     <span class="tanzkurse-card__title">{item.title}</span>
@@ -163,7 +164,7 @@ const uberUnsItems = [
             </div>
             <div class="tanzkurse-col tanzkurse-col--fill">
               {tanzkurseCol2.map((item) => (
-                <a class="tanzkurse-card" href={item.href}>
+                <a class="tanzkurse-card" href={withBase(item.href)}>
                   <div class="tanzkurse-card__head">
                     <span class="tanzkurse-card__badge" aria-hidden="true"><DropdownIcon name={item.icon} /></span>
                     <span class="tanzkurse-card__title">{item.title}</span>
@@ -232,7 +233,7 @@ const uberUnsItems = [
             </summary>
             <ul>
               {[...tanzkurseCol1, ...tanzkurseCol2].map((item) => (
-                <li><a href={item.href}>{item.title}</a></li>
+                <li><a href={withBase(item.href)}>{item.title}</a></li>
               ))}
             </ul>
           </details>

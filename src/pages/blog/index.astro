@@ -6,6 +6,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import NewsCard from "../../components/blog/NewsCard.astro";
 import { getCollection } from "astro:content";
+import { withBase } from "../../utils/with_base";
 
 const WORDS_PER_MINUTE = 200;
 
@@ -60,7 +61,7 @@ const categories = ["Alle", ...new Set(articles.map((article) => article.categor
         <div class="blog-list__grid">
           {articles.map((article) => (
             <NewsCard
-              href={`/blog/${article.slug}`}
+              href={withBase(`/blog/${article.slug}`)}
               title={article.title}
               category={article.category}
               date={article.date}
