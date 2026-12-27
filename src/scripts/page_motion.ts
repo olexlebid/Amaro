@@ -7,6 +7,7 @@
 //   [data-count]           number counts up once
 //   [data-draw]            line draws with the scroll (scaleX, or scaleY on mobile)
 //   [data-band="-1|1"]     oversized word band moves sideways with the scroll
+//   [data-trail]           footprints appear one by one with the scroll
 //   [data-curtain]         two curtain halves open with the scroll
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -87,6 +88,16 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
         scrollTrigger: { trigger: band.parentElement, start: "top bottom", end: "bottom top", scrub: true },
       },
     );
+  });
+
+  document.querySelectorAll<SVGElement>("[data-trail]").forEach((trail) => {
+    gsap.from(trail.querySelectorAll("[data-trail-print]"), {
+      opacity: 0,
+      duration: 1,
+      stagger: 0.6,
+      ease: "none",
+      scrollTrigger: { trigger: trail, start: "top 85%", end: "bottom 70%", scrub: true },
+    });
   });
 
   document.querySelectorAll<HTMLElement>("[data-curtain]").forEach((curtain) => {

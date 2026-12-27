@@ -1,0 +1,117 @@
+---
+// Decorative trail of footprints for <CtaPanel>: two dancers walk across the panel
+// towards the button. Every print is placed on a centre line, alternating left and
+// right of the walking direction. The prints appear one by one with the scroll
+// ([data-trail] in page_motion.ts); without motion the whole trail is visible.
+interface Props {
+  // "couple" = leather shoe + heel, "sneakers" = two pairs of sneakers (hip-hop pages)
+  shoes?: "couple" | "sneakers";
+}
+
+const { shoes = "couple" } = Astro.props;
+
+type Point = [x: number, y: number];
+
+// Soles drawn around 0/0 with the toes pointing up, about 100 units long.
+const soles = {
+  leather: [
+    "M0-50C18-50 24-30 22-8 21 6 16 14 14 22H-12C-14 12-20 4-21-10-22-32-16-50 0-50Z",
+    "M-12 29H14C17 44 12 55 1 55-11 55-15 44-12 29Z",
+  ],
+  heel: ["M-1-47C12-44 18-26 16-8 14 5 8 12 5 21H-5C-9 11-14 4-15-10-16-28-10-45-1-47Z", "M-6 38H6C8 46 5 52 0 52-5 52-8 46-6 38Z"],
+  sneaker: ["M1-52C19-52 26-34 25-14 24 0 18 8 18 22 19 40 15 55 1 55-13 55-17 40-15 22-14 8-22 0-23-16-24-36-16-52 1-52Z"],
+};
+const sneakerTread = "M-30-34H30M-30-22H30M-30-10H30M-30 30H30M-30 41H30";
+
+const wide = {
+  viewBox: "-20 0 1130 320",
+  scale: 1,
+  line: Array.from({ length: 9 }, (_, i): Point => [50 + 122 * i, 165 + 78 * Math.sin((i / 8) * Math.PI * 2.1 + 2.6)]),
+};
+const narrow = {
+  viewBox: "-14 20 354 300",
+  scale: 0.66,
+  line: [[40, 70], [110, 95], [185, 80], [250, 115], [255, 190], [195, 240], [120, 245], [60, 275]] as Point[],
+};
+
+const trail = ({ line, scale }: { line: Point[]; scale: number }) =>
+  line.flatMap(([x, y], i) => {
+    const [ax, ay] = line[Math.max(0, i - 1)];
+    const [bx, by] = line[Math.min(line.length - 1, i + 1)];
+    const angle = Math.atan2(by - ay, bx - ax);
+    const side = i % 2 ? -1 : 1;
+    const opacity = (0.35 + (0.65 * i) / (line.length - 1)).toFixed(2);
+
+    return (["lead", "partner"] as const).map((dancer) => {
+      const offset = ((dancer === "lead" ? -34 : 34) + side * 15) * (scale / 0.82);
+      const left = (x - Math.sin(angle) * offset).toFixed(1);
+      const top = (y + Math.cos(angle) * offset).toFixed(1);
+      const turn = ((angle * 180) / Math.PI + 90 + side * 7).toFixed(1);
+      const size = shoes === "sneakers" && dancer === "partner" ? scale * 0.84 : scale;
+      return {
+        dancer,
+        opacity,
+        transform: `translate(${left} ${top}) rotate(${turn}) scale(${(size * side).toFixed(3)} ${size.toFixed(3)})`,
+        paths: shoes === "sneakers" ? soles.sneaker : dancer === "lead" ? soles.leather : soles.heel,
+      };
+    });
+  });
+---
+
+<div class="step-trail" aria-hidden="true">
+  {[{ ...wide, name: "wide" }, { ...narrow, name: "narrow" }].map((layout) => (
+    <svg class:list={["step-trail__svg", `step-trail__svg--${layout.name}`]} viewBox={layout.viewBox} data-trail>
+      {trail(layout).map((print) => (
+        <g class={`step-trail__print step-trail__print--${print.dancer}`} transform={print.transform} opacity={print.opacity}>
+          <g data-trail-print>
+            {print.paths.map((d) => <path d={d} />)}
+            {shoes === "sneakers" && <path class="step-trail__tread" d={sneakerTread} />}
+          </g>
+        </g>
+      ))}
+    </svg>
+  ))}
+</div>
+
+<script>
+  import "../../scripts/page_motion";
+</script>
+
+<style>
+  .step-trail__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .step-trail__svg--narrow {
+    display: none;
+  }
+
+  .step-trail__print--lead {
+    fill: var(--color-grey-50);
+  }
+
+  .step-trail__print--partner {
+    fill: var(--color-orange-500);
+  }
+
+  /* Grooves in the panel colour, so they read as gaps in the sole. */
+  .step-trail__tread {
+    fill: none;
+    stroke: var(--cta-panel-color);
+    stroke-width: 3.5;
+  }
+
+  @media (max-width: 900px) {
+    .step-trail__svg--wide {
+      display: none;
+    }
+
+    .step-trail__svg--narrow {
+      display: block;
+      max-width: 26rem;
+    }
+  }
+</style>

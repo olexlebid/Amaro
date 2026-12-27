@@ -1,13 +1,17 @@
 ---
-// Closing call to action of every sub-page: one rounded panel with an oversized
-// line and the main button. `tone="dark"` for pages that are already green-heavy.
+// Closing call to action of the sub-pages: one rounded panel with an oversized
+// line and a trail of footprints that walks to the main button. /hochzeitstanz has
+// its own panel (WeddingSentence). `tone="dark"` for pages that are already green-heavy.
+import StepTrail from "./StepTrail.astro";
+
 interface Props {
   title: string[];
   text: string;
   tone?: "green" | "dark";
+  shoes?: "couple" | "sneakers";
 }
 
-const { title, text, tone = "green" } = Astro.props;
+const { title, text, tone = "green", shoes = "couple" } = Astro.props;
 ---
 
 <section class="cta-panel-section section">
@@ -16,6 +20,7 @@ const { title, text, tone = "green" } = Astro.props;
       <h2 class="cta-panel__title">
         {title.map((line) => <span class="cta-panel__line">{line}{" "}</span>)}
       </h2>
+      <StepTrail shoes={shoes} />
       <div class="cta-panel__foot">
         <p class="cta-panel__text">{text}</p>
         <div class="cta-panel__actions"><slot /></div>
@@ -29,23 +34,24 @@ const { title, text, tone = "green" } = Astro.props;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: clamp(var(--space-16), 9vw, 8.5rem);
+    gap: clamp(var(--space-6), 3vw, var(--space-10));
     padding: clamp(var(--space-6), 4.5vw, var(--space-16));
     border-radius: 16px;
+    background: var(--cta-panel-color);
     color: var(--color-grey-50);
   }
 
   .cta-panel--green {
-    background: var(--color-green-600);
+    --cta-panel-color: var(--color-green-600);
   }
 
   .cta-panel--dark {
-    background: var(--color-grey-900);
+    --cta-panel-color: var(--color-grey-900);
   }
 
   .cta-panel__title {
     font-weight: var(--font-title-weight);
-    font-size: clamp(2.5rem, 7.6vw, 7rem);
+    font-size: clamp(2.5rem, 7.2vw, 6.5rem);
     line-height: 0.95em;
     letter-spacing: -0.02em;
     text-wrap: balance;

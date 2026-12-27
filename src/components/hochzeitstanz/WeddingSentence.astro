@@ -1,0 +1,266 @@
+---
+// Closing call to action of /hochzeitstanz: a sentence the couple completes
+// (month, song, experience). The finished sentence is handed to <BookingSheet>
+// as an editable message. Same panel as <CtaPanel>, designer's choice (27.12.2026).
+import Button from "../Button.astro";
+import { booking } from "../../utils/booking";
+
+// The next 24 months, counted from the build. The script drops months that have
+// passed since then. June is preselected: the most common wedding season.
+const monthName = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" });
+const now = new Date();
+const months = Array.from({ length: 24 }, (_, i) => {
+  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1 + i, 1));
+  return { label: monthName.format(date), key: date.toISOString().slice(0, 7), isJune: date.getUTCMonth() === 5 };
+});
+const defaultMonth = months.find((month) => month.isJune)!;
+
+const levels = ["gar nichts", "ein paar Schritte", "den Discofox", "den Walzer", "schon ziemlich viel"];
+const songPlaceholder = "unserem Lied";
+---
+
+<section class="wedding-cta section" aria-labelledby="wedding-cta-heading">
+  <div class="container">
+    <div class="wedding-cta__panel" data-wedding-cta>
+      <h2 class="wedding-cta__title" id="wedding-cta-heading">Der Song steht. Der Rest ist unser Job.</h2>
+
+      <p class="wedding-cta__sentence" data-wedding-sentence>
+        Wir heiraten im{" "}
+        <span class="wedding-cta__nowrap"><span class="wedding-chip">
+          <span class="wedding-chip__value" aria-hidden="true" data-wedding-value>{defaultMonth.label}</span>
+          <svg class="wedding-chip__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+          <select class="wedding-chip__select" aria-label="Monat eurer Hochzeit" data-wedding-month>
+            {months.map((month) => (
+              <option value={month.label} data-key={month.key} selected={month === defaultMonth}>{month.label}</option>
+            ))}
+            <option value="nächsten Jahr">nächsten Jahr</option>
+          </select>
+        </span>,</span>{" "}
+        tanzen zu{" "}
+        <span class="wedding-chip wedding-chip--song">
+          <span class="wedding-chip__value wedding-chip__value--hidden" aria-hidden="true" data-wedding-value>{songPlaceholder}</span>
+          <input
+            class="wedding-chip__input"
+            type="text"
+            maxlength="60"
+            autocomplete="off"
+            placeholder={songPlaceholder}
+            aria-label="Titel eures Lieds (optional)"
+            data-wedding-song
+          />
+          <svg class="wedding-chip__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 16 .8-3.4L13 4.4a1.6 1.6 0 0 1 2.3 0l.3.3a1.6 1.6 0 0 1 0 2.3L7.4 15.2Z" /></svg>
+        </span>
+        {" "}und können bisher{" "}
+        <span class="wedding-chip wedding-chip--level">
+          <span class="wedding-chip__value" aria-hidden="true" data-wedding-value>{levels[0]}</span>
+          <svg class="wedding-chip__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+          <select class="wedding-chip__select" aria-label="Was ihr schon tanzen könnt" data-wedding-level>
+            {levels.map((level) => <option value={level}>{level}</option>)}
+          </select>
+        </span>
+      </p>
+
+      <div class="wedding-cta__foot">
+        <p class="wedding-cta__text">Drei Angaben, ein Klick. Wir melden uns mit einem Terminvorschlag.</p>
+        <Button variant="white" {...booking("termin", "Hochzeitstanz")}>Termin anfragen</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Keeps each chip as wide as its value and writes the finished sentence to the
+  // button, where BookingSheet picks it up. Values only ever go through
+  // textContent / dataset / textarea.value, never into markup.
+  const panel = document.querySelector<HTMLElement>("[data-wedding-cta]");
+
+  if (panel) {
+    const month = panel.querySelector<HTMLSelectElement>("[data-wedding-month]")!;
+    const song = panel.querySelector<HTMLInputElement>("[data-wedding-song]")!;
+    const level = panel.querySelector<HTMLSelectElement>("[data-wedding-level]")!;
+    const button = panel.querySelector<HTMLElement>("[data-booking-trigger]")!;
+
+    // Remove months that have passed since the site was built.
+    const today = new Date();
+    const currentKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+    Array.from(month.options).forEach((option) => {
+      if (option.dataset.key && option.dataset.key < currentKey) option.remove();
+    });
+
+    const sync = () => {
+      const title = song.value.trim();
+      [month, song, level].forEach((control) => {
+        const value = control.closest(".wedding-chip")!.querySelector<HTMLElement>("[data-wedding-value]")!;
+        value.textContent = control.value || song.placeholder;
+      });
+      button.dataset.bookingMessage = `Wir heiraten im ${month.value}, tanzen zu ${title ? `„${title}“` : song.placeholder} und können bisher ${level.value}.`;
+    };
+
+    panel.addEventListener("input", sync);
+    song.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) button.click();
+    });
+    // Browsers restore form values on "back" after this script has run.
+    window.addEventListener("pageshow", sync);
+    sync();
+  }
+</script>
+
+<style>
+  .wedding-cta__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(var(--space-10), 4.5vw, var(--space-16));
+    padding: clamp(var(--space-6), 4.5vw, var(--space-16));
+    border-radius: 16px;
+    background: var(--color-green-600);
+    color: var(--color-grey-50);
+  }
+
+  .wedding-cta__title {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(1.125rem, 1.7vw, var(--font-title-100-size));
+    line-height: 1.2em;
+  }
+
+  .wedding-cta__sentence {
+    font-weight: var(--font-title-weight);
+    font-size: clamp(2.25rem, 6.4vw, 5.75rem);
+    line-height: 1.28em;
+    letter-spacing: -0.025em;
+  }
+
+  /* Keeps the comma attached to the month chip. */
+  .wedding-cta__nowrap {
+    white-space: nowrap;
+  }
+
+  .wedding-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14em;
+    max-width: 100%;
+    padding: 0.07em 0.24em 0.13em;
+    border-radius: 0.26em;
+    background: var(--color-grey-50);
+    color: var(--color-green-600);
+    line-height: 1em;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+
+  .wedding-chip--song {
+    background: var(--color-green-200);
+    color: var(--color-text);
+  }
+
+  .wedding-chip--level {
+    background: var(--color-orange-500);
+    color: var(--color-text);
+  }
+
+  .wedding-chip:focus-within {
+    outline: 3px solid var(--color-focus-on-dark);
+    outline-offset: 3px;
+  }
+
+  .wedding-chip__value {
+    overflow: hidden;
+    min-width: 1em;
+    /* Room for descenders inside the clipped box. */
+    padding-block: 0.1em;
+    margin-block: -0.1em;
+    white-space: pre;
+  }
+
+  .wedding-chip__value--hidden {
+    visibility: hidden;
+  }
+
+  .wedding-chip__icon {
+    flex-shrink: 0;
+    width: 0.46em;
+    height: 0.46em;
+    margin-top: 0.12em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The real <select> lies invisibly over the chip: native picker on every
+     device, in a normal font size instead of the headline's. */
+  .wedding-chip__select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font: inherit;
+    font-size: var(--font-body-200-size);
+    letter-spacing: 0;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  /* Covers the hidden value that gives the chip its width. */
+  .wedding-chip__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0.07em 0.84em 0.13em 0.24em;
+    border: 0;
+    border-radius: inherit;
+    outline: none; /* the chip shows the focus ring */
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  .wedding-chip__input::placeholder {
+    color: inherit;
+    opacity: 1;
+  }
+
+  .wedding-chip--song .wedding-chip__icon {
+    pointer-events: none;
+  }
+
+  .wedding-cta__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6) var(--space-16);
+  }
+
+  .wedding-cta__text {
+    max-width: 27rem;
+    font-size: var(--font-body-400-size);
+    line-height: 1.3em;
+    text-wrap: pretty;
+  }
+
+  .wedding-cta :global(.button:focus-visible) {
+    outline-color: var(--color-focus-on-dark);
+  }
+
+  @media (max-width: 900px) {
+    .wedding-cta__sentence {
+      line-height: 1.36em;
+    }
+
+    .wedding-cta__foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .wedding-cta__text {
+      font-size: 1.125rem;
+    }
+  }
+</style>

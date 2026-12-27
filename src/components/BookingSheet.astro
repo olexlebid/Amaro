@@ -4,6 +4,7 @@
 //   data-booking-kind="anmelden" | "probestunde" | "termin" | "casting" | "ticket"
 //   data-booking-group="HipHop Kids"          (shown in the header, sent as `group`)
 //   data-booking-details="9-12 Jahren · Mo. 15:30"
+//   data-booking-message="Wir heiraten im …"  (optional, prefills the message field)
 //
 // Built on a native <dialog> (focus trap, Esc, inert background, focus return
 // for free) and plain CSS in the visual language of shadcn/ui's Sheet + Input
@@ -256,6 +257,7 @@ import { withBase } from "../utils/with_base";
     const descEl = sheet.querySelector<HTMLElement>("[data-booking-description]")!;
     const submitLabel = sheet.querySelector<HTMLElement>("[data-booking-submit-label]")!;
     const kindField = sheet.querySelector<HTMLInputElement>("[data-booking-field-kind]")!;
+    const messageField = sheet.querySelector<HTMLTextAreaElement>("#booking-message")!;
     const groupField = sheet.querySelector<HTMLInputElement>("[data-booking-field-group]")!;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -306,6 +308,7 @@ import { withBase } from "../utils/with_base";
       groupEl.hidden = !groupEl.textContent;
       kindField.value = copy[kind].title;
       groupField.value = group;
+      messageField.value = trigger.dataset.bookingMessage ?? "";
 
       html.classList.add("has-sheet-open");
       sheet.showModal();

@@ -9,8 +9,8 @@ import FactRow from "../components/shared/FactRow.astro";
 import PriceCards from "../components/shared/PriceCards.astro";
 import Reviews from "../components/shared/Reviews.astro";
 import FaqSection from "../components/shared/FaqSection.astro";
-import CtaPanel from "../components/shared/CtaPanel.astro";
 import Timeline from "../components/hochzeitstanz/Timeline.astro";
+import WeddingSentence from "../components/hochzeitstanz/WeddingSentence.astro";
 import heroImage from "../assets/hochzeitstanz/hero_erster_tanz.jpg";
 import { rowOne, rowTwo } from "../data/reviews";
 import { booking } from "../utils/booking";
@@ -85,12 +85,7 @@ const weddingReviews = [rowOne[1], rowTwo[2], rowTwo[0]];
 
   <FaqSection category="hochzeit" eyebrow="Paar-FAQ" title="Was Paare uns vor dem ersten Termin fragen." />
 
-  <CtaPanel
-    title={["Der Song steht.", "Der Rest ist unser Job."]}
-    text="Fragt jetzt euren Termin an, und der erste Tanz wird der entspannteste Punkt auf eurer Hochzeits-Checkliste."
-  >
-    <Button variant="white" {...booking("termin", "Hochzeitstanz")}>Termin anfragen</Button>
-  </CtaPanel>
+  <WeddingSentence />
 </BaseLayout>
 
 <style>
