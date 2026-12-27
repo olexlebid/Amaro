@@ -31,7 +31,7 @@ import { withBase } from "../utils/with_base";
         <p class="booking-sheet__description" data-booking-description></p>
       </header>
 
-      <form class="booking-sheet__form" data-booking-form>
+      <form class="booking-sheet__form" method="dialog" data-booking-form>
         <input type="hidden" name="anfrage" data-booking-field-kind />
         <input type="hidden" name="gruppe" data-booking-field-group />
 
@@ -81,6 +81,7 @@ import { withBase } from "../utils/with_base";
       <div class="booking-sheet__done" data-booking-done role="status" tabindex="-1" hidden>
         <p class="booking-sheet__done-title">Danke für deine Anfrage!</p>
         <p class="booking-sheet__description">Wir melden uns bei dir mit den nächsten Schritten.</p>
+        <p class="form-card__note">(Vorschau: Es wurde noch nichts versendet.)</p>
         <Button variant="tertiary" icon="none" data-booking-close>Schließen</Button>
       </div>
     </div>

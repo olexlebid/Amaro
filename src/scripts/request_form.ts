@@ -2,7 +2,13 @@
 // German inline errors, focus on the first invalid field, and a confirmation
 // panel after a valid submit.
 //
-// TODO(Nimbus): nothing is sent yet, and the confirmation says so. Replace the
+// The forms are placeholders and cannot send anything: input is never read,
+// stored or put into the page; without JS method="dialog" makes the submit a
+// no-op; and the CSP in BaseLayout (form-action 'none') blocks it a third time.
+//
+// TODO(Nimbus): nothing is sent yet, and the confirmation says so. Before going
+// live: loosen the CSP for the endpoint, add server-side validation, a honeypot
+// and a rate limit. Replace the
 // marked spot once the Nimbus Cloud endpoint is known.
 document.querySelectorAll<HTMLFormElement>("[data-request-form]").forEach((form) => {
   const body = form.querySelector<HTMLElement>("[data-form-body]");

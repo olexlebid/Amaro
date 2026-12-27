@@ -25,7 +25,7 @@ const steps = [
       <StepList steps={steps} />
     </div>
 
-    <form class="form-card request__form" data-request-form aria-labelledby="request-form-title">
+    <form class="form-card request__form" method="dialog" data-request-form aria-labelledby="request-form-title">
       <div class="request__fields" data-form-body>
         <h3 class="form-card__title" id="request-form-title">Deine Anfrage</h3>
         <fieldset class="choice-group">
@@ -52,7 +52,7 @@ const steps = [
           </div>
           <div class="field">
             <label class="field__label" for="request-phone">Telefon <span class="field__optional">(optional)</span></label>
-            <input class="field__control" id="request-phone" name="telefon" type="tel" autocomplete="tel" pattern="[0-9 +()\/\-]{7,}" />
+            <input class="field__control" id="request-phone" name="telefon" type="tel" autocomplete="tel" pattern="[0-9 +\(\)\/\-]{7,}" />
             <p class="field__error" id="request-phone-error">Die Nummer wirkt zu kurz.</p>
           </div>
         </div>

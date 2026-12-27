@@ -6,7 +6,7 @@
 // scrolled 579:326.
 //
 // NOTE: hrefs that are still "#" need something we don't have yet: the Nimbus
-// login URL, the Spotify profile and the shop. The Probestunde buttons open
+// portal URL, the Spotify profile and the shop. The Probestunde buttons open
 // <BookingSheet> and fall back to the contact form without JS.
 //
 // Copy, icon assignments and the two-column split below all come straight
@@ -127,7 +127,7 @@ const uberUnsItems = [
       </ul>
 
       <div class="header__cta">
-        <a class="header__login" href="#">Login</a>
+        <a class="header__login" href="#">Portal</a>
         <a class="header__cta-button" {...booking("probestunde")}>
           Probestunde
         </a>
@@ -254,7 +254,7 @@ const uberUnsItems = [
           </details>
         </li>
         <li><a href={withBase("/kontakt")}>Kontakt</a></li>
-        <li><a href="#">Login</a></li>
+        <li><a href="#">Portal</a></li>
       </ul>
       <Button variant="primary" icon="none" {...booking("probestunde")} fullWidth class="mobile-panel__cta">Probestunde buchen</Button>
     </div>

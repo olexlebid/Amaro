@@ -25,7 +25,7 @@ const extras = ["DJ", "Barservice", "Tanz-Workshop"];
       <p class="hall-request__phone">Lieber persönlich? <a href={contact.phoneHref}>{contact.phone}</a></p>
     </div>
 
-    <form class="form-card hall-request__form" data-request-form aria-labelledby="hall-form-title">
+    <form class="form-card hall-request__form" method="dialog" data-request-form aria-labelledby="hall-form-title">
       <div class="hall-request__fields" data-form-body>
         <h3 class="form-card__title" id="hall-form-title">Eure Anfrage</h3>
         <fieldset class="choice-group">
@@ -65,7 +65,7 @@ const extras = ["DJ", "Barservice", "Tanz-Workshop"];
           </div>
           <div class="field">
             <label class="field__label" for="hall-phone">Telefon</label>
-            <input class="field__control" id="hall-phone" name="telefon" type="tel" autocomplete="tel" pattern="[0-9 +()\/\-]{7,}" required />
+            <input class="field__control" id="hall-phone" name="telefon" type="tel" autocomplete="tel" pattern="[0-9 +\(\)\/\-]{7,}" required />
             <p class="field__error" id="hall-phone-error">Die Nummer scheint unvollständig zu sein.</p>
           </div>
         </div>

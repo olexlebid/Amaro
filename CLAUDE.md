@@ -13,7 +13,7 @@
   - **Власники** (Martin + дружина) — через адмінку Keystatic редагують **тільки розклад і фото**: `schedule`, `gallery`, `team`.
   - **Я** (дизайнер) — через Claude Code: усі тексти, ціни, описи курсів, сторінки, дизайн, SEO, новини.
   - **Claude** — розробка, підтримка, зміни на моє прохання.
-- **Сторінки (є):** `/`, `/kindertanz-hip-hop`, `/hip-hop-mini-kids`, `/schuelerkurse`, `/gesellschaftstanz`, `/hochzeitstanz`, `/masterclass`, `/kursplan`, `/team`, `/mediathek`, `/faq`, `/eventlocation`, `/kontakt`, `/blog`, `/impressum`, `/datenschutz`, `/cookies`, `/kuendigen`, `404`. **Ще немає:** Shop, Mitgliederportal/Login, Spotify, Facebook, YouTube (бракує посилань), Kurse-агрегатор.
+- **Сторінки (є):** `/`, `/kindertanz-hip-hop`, `/hip-hop-mini-kids`, `/schuelerkurse`, `/gesellschaftstanz`, `/hochzeitstanz`, `/masterclass`, `/kursplan`, `/team`, `/mediathek`, `/faq`, `/eventlocation`, `/kontakt`, `/blog`, `/impressum`, `/datenschutz`, `/cookies`, `/kuendigen`, `404`. **Ще немає:** Shop, Portal (Mitgliederportal), Spotify, Facebook, YouTube (бракує посилань), Kurse-агрегатор.
 - **Детальна структура і тексти:** `/docs/structure.md`, дослідження — `/docs/research/`, дані й фінальні тексти — `/docs/content/`.
   - Згадки про Webflow у документах у `/docs` застаріли — актуальний стек описаний у цьому файлі.
   - `/docs/structure.md` частково українською: це зміст і логіка блоків, а не готовий копірайт. На сайт іде тільки німецький текст.
@@ -195,3 +195,4 @@ npm run preview  # preview production build locally
 | [27.12.2026] | `BookingSheet` рендериться один раз у `BaseLayout`; кнопки запису беруть атрибути з `booking()` (`src/utils/booking.ts`), без JS ведуть на `/kontakt#anfrage`. Форми поки нічого не надсилають | Одна форма запису на весь сайт до підключення Nimbus |
 | [27.12.2026] | Розклад на `/kursplan`, `/gesellschaftstanz`, `/hip-hop-mini-kids` — приклад із `src/data/example_schedule.ts` (на сторінках підписано «Beispielzeiten»); ціни з `*` — «Platzhalter-Preise». Відгуки лише справжні з Google | Реальних даних ще немає; вигадані цитати з v2 не переносимо |
 | [27.12.2026] | Кожна сторінка має один власний рух (завіса, смуга танців, стос карток, світло в залі…), решта статична; карта на `/kontakt` — OpenStreetMap після кліку | Анімація як акцент, а не на кожній секції; DSGVO §9 |
+| [27.12.2026] | Форми-заглушки технічно нічого не можуть надіслати: `method="dialog"`, CSP `form-action 'none'` у `BaseLayout`, введене не зберігається й не вставляється в сторінку. Перед підключенням Nimbus: послабити CSP, додати серверну перевірку, honeypot і rate limit. «Login» у меню → «Portal» (посилання поки `#`) | Дизайнер: форми лишаються заглушками, без спаму й шкідливого коду |
