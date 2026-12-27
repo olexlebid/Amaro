@@ -40,7 +40,7 @@ const comforts = [
   title="Gesellschaftstanz für Paare in Hannover — Tanzschule Amaro"
   description="Gesellschaftstanz für Paare in Hannover-Badenstedt: Crashkurs, Grundkurs, Paarkurs, Aufbaukurse und Clubprogramm. Standard und Latein, mit kostenloser Probestunde."
 >
-  <PageHero eyebrow="Gesellschaftstanz für Paare" title={["Euer perfektes Date,", "jede Woche neu."]} image={heroImage} imagePosition="50% 30%">
+  <PageHero eyebrow="Gesellschaftstanz für Paare" title={["Euer perfektes Date,", "jede Woche neu."]} image={heroImage} imagePosition="69% 40%">
     Bewegung, gute Gespräche und eine Atmosphäre, in der ihr euch von der ersten Minute an wohlfühlt.
     <Fragment slot="actions">
       <Button variant="primary" {...booking("probestunde", "Gesellschaftstanz für Paare")}>Probestunde zu zweit</Button>
@@ -145,6 +145,10 @@ const comforts = [
   .comfort__media {
     border-radius: 16px;
     overflow: hidden;
+  }
+
+  .comfort__media :global(picture) {
+    height: 100%;
   }
 
   .comfort__media :global(img) {

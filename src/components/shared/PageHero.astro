@@ -74,16 +74,22 @@ const { eyebrow, title, image, imagePosition = "50% 50%" } = Astro.props;
     inset: 0;
   }
 
+  /* The <picture> wrapper needs a height too, otherwise the photo keeps its own
+     ratio and leaves the lower part of a tall phone screen black. */
+  .page-hero__media :global(picture) {
+    height: 100%;
+  }
+
   .page-hero__media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  /* 60% like the approved hero, a touch lighter towards the top right so the
+  /* About 60% like the approved hero, a touch lighter towards the top right so the
      photo still reads. White text stays above 4.5:1 on the brightest photo. */
   .page-hero__overlay {
-    background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0.5));
+    background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.66) 60%, rgb(0 0 0 / 0.5));
   }
 
   .page-hero__content {
@@ -150,6 +156,11 @@ const { eyebrow, title, image, imagePosition = "50% 50%" } = Astro.props;
     .page-hero {
       height: auto;
       min-height: 100svh;
+    }
+
+    /* The copy sits higher on phones, right over the people in the photo. */
+    .page-hero__overlay {
+      background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.68) 60%, rgb(0 0 0 / 0.5));
     }
 
     .page-hero__content {
