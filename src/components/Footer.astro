@@ -52,6 +52,10 @@ const columns = [
   },
 ];
 
+// Developer credit with UTM tags, so visits from here show up in the portfolio's analytics.
+const creditUrl =
+  "https://olexlebid.de/?utm_source=tanzschule-amaro&utm_medium=referral&utm_campaign=footer-credit";
+
 const partnerLogos = [
   { src: adtvLogo, alt: "ADTV — Allgemeiner Deutscher Tanzlehrerverband" },
   { src: idoLogo, alt: "IDO — International Dance Organization" },
@@ -114,12 +118,19 @@ const partnerLogos = [
 
     <div class="container footer__bottom">
       <p>© {currentYear} Tanzschule Amaro in Hannover-Badenstedt</p>
-      <p>Entwickler @olexlebid</p>
+      <p>
+        Entwickler <a class="footer__credit" href={creditUrl} target="_blank" rel="noopener">@olexlebid<span class="u-visually-hidden"> (öffnet in neuem Tab)</span></a>
+      </p>
     </div>
   </div>
 </footer>
 
 <style>
+  .footer__credit {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .footer {
     position: relative;
     overflow: hidden;

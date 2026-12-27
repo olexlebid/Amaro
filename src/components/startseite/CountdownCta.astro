@@ -1,8 +1,9 @@
 ---
-// "Zähl einmal mit" — playful press-and-hold CTA inside a photo collage.
+// "Zähl einmal mit" — playful count-along CTA (hover, or tap on touch) inside a photo collage.
 // Figma node 563:4142 (mosaic) / 649:3343 (the 3-state interaction: mosaic
 // "docked" on load, mosaic "flown apart" once the section centers in the
-// viewport, and the finished text+button reveal after the hold completes).
+// viewport, and the finished text+button reveal after the count completes). Counting on hover instead of
+// press-and-hold is the designer's decision (27.12.2026).
 // The 8 template poster images in Figma weren't real Amaro photos. Tile 5
 // (gallery02) is the one real Amaro photo kept in this mosaic; the rest are
 // curated stock photos filling out the mosaic until more real Amaro photos
@@ -71,16 +72,12 @@ const mosaic = [
       <p class="countdown-cta__subheading">Länger dauert der schwerste Teil nicht</p>
 
       <!-- Both states occupy the same grid cell (see CSS) and crossfade —
-           the hold widget never gets replaced/removed, just faded + scaled
-           out, so completing the hold can't cause a layout jump. -->
+           the counter never gets replaced/removed, just faded + scaled
+           out, so completing the count can't cause a layout jump. -->
       <div class="countdown-cta__switch">
         <div class="countdown-cta__hold">
-          <!-- <button>, not <a href>: this never navigates (the TODO below is
-               the real booking link, which lives on .countdown-cta__result-button
-               once the hold completes) — and a real <a href> here broke the
-               hold on mobile, since iOS/Android intercept a long-press on a
-               link with their own native link-callout/context menu before the
-               hold finishes. -->
+          <!-- <button>, not <a href>: it never navigates, the booking link lives on
+               .countdown-cta__result-button once the count completes. -->
           <div class="countdown-cta__dial">
             <!-- Sibling of the button (not a child) so it paints *under* the
                  button's opaque background and only shows as a halo past the
@@ -93,7 +90,6 @@ const mosaic = [
               data-step-seconds="0.65"
               aria-describedby="countdown-instructions"
             >
-              <!-- TODO: Nimbus Cloud — completing the hold should open the Probestunde booking flow -->
               <svg class="countdown-button__ring" viewBox="0 0 196 196" aria-hidden="true">
                 <circle class="countdown-button__ring-track" cx="98" cy="98" r="89" />
                 <circle class="countdown-button__ring-progress" cx="98" cy="98" r="89" data-countdown-progress />
@@ -104,13 +100,13 @@ const mosaic = [
             </button>
           </div>
           <span id="countdown-instructions" class="u-visually-hidden">
-            Gedrückt halten, um bis acht mitzuzählen. Mit der Tastatur: Enter oder Leertaste drücken.
+            Mit der Maus auf dem Kreis bleiben oder antippen, um bis acht mitzuzählen. Mit der Tastatur: Enter oder Leertaste drücken.
           </span>
           <p class="countdown-cta__hint" aria-hidden="true">
             <!-- Two depth layers (see the parallax swap in the script): a big
                  faint ghost of the word behind, and the word itself in front. -->
             <span class="countdown-cta__hint-back" data-hint-back aria-hidden="true"></span>
-            <span class="countdown-cta__hint-word" data-hint-word>[gedrückt halten]</span>
+            <span class="countdown-cta__hint-word" data-hint-word data-hint-hover="[Maus draufhalten]">[antippen]</span>
           </p>
         </div>
 
@@ -124,10 +120,11 @@ const mosaic = [
 </section>
 
 <script>
-  // Press-and-hold countdown: filling the ring "counts you in", then swaps
+  // Count-along: hovering the circle fills the ring and "counts you in" (leaving
+  // it early resets); on touch and keyboard one tap/Enter runs the count. Then swaps
   // the ring for the finished text + booking button (see the CSS crossfade
   // on .countdown-cta__switch) instead of redirecting immediately — the
-  // actual booking link lives on that button now (see its TODO).
+  // actual booking link lives on that button.
   import gsap from "gsap";
   import { SplitText } from "gsap/SplitText";
 
@@ -168,7 +165,7 @@ const mosaic = [
   }
 
   if (button && progress && numberEl && content) {
-    // The hold counts up 5→6→7→8 (one step per quarter of the ring) and the
+    // The count goes up 5→6→7→8 (one step per quarter of the ring) and the
     // hint under the button spells out the current number in German.
     const steps = [
       { number: "5", word: "fünf" },
@@ -177,7 +174,12 @@ const mosaic = [
       { number: "8", word: "acht" },
     ];
     const stepSeconds = Number(button.dataset.stepSeconds ?? "0.65");
-    const holdSeconds = stepSeconds * steps.length;
+    const countSeconds = stepSeconds * steps.length;
+    // Touch label by default; devices with a mouse get the hover one. Reduced
+    // motion never counts on hover, a click completes it there.
+    if (hintWord && !prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      hintWord.textContent = hintWord.dataset.hintHover ?? hintWord.textContent;
+    }
     const idleHint = hintWord?.textContent ?? "";
     const circumference = 2 * Math.PI * 89;
     progress.style.strokeDasharray = `${circumference}`;
@@ -185,13 +187,15 @@ const mosaic = [
 
     let frame: number;
     let startTime: number;
-    // -1 = idle (not holding); otherwise the index into `steps` on screen.
+    let isCounting = false;
+    let startedByHover = false;
+    // -1 = idle (not counting); otherwise the index into `steps` on screen.
     let currentStep = -1;
 
     // Big number: zoom-out — starts enlarged (still inside the circle) and
     // transparent, shrinks into place. Always fromTo() with explicit end
     // values (never from()): from() reads the element's *current* values as
-    // its end state, so interrupting it mid-flight (tap, early release) made
+    // its end state, so interrupting it mid-flight (early leave) made
     // the next run start from — and stay at — a half-scaled, half-transparent
     // number.
     function swapNumber(el: HTMLElement, text: string, animate: boolean) {
@@ -199,7 +203,7 @@ const mosaic = [
       gsap.set(el, { clearProps: "transform,opacity" });
       const changed = el.textContent !== text;
       el.textContent = text;
-      // Releasing back to idle on the same "5" needs no replay.
+      // Going back to idle on the same "5" needs no replay.
       if (prefersReducedMotion || (!animate && !changed)) return;
       gsap.fromTo(
         el,
@@ -211,7 +215,7 @@ const mosaic = [
     // Number word: parallax depth — the faint oversized ghost behind and the
     // word in front both rise into place, but from different distances and at
     // different speeds, so they read as separate layers. (Driven by the step
-    // change, not scroll: the hold has no scroll position to scrub against.)
+    // change, not scroll: the count has no scroll position to scrub against.)
     function swapHint(text: string, ghost: string) {
       if (!hintWord || !hintBack) return;
       gsap.killTweensOf([hintWord, hintBack]);
@@ -239,6 +243,7 @@ const mosaic = [
 
     function reset() {
       cancelAnimationFrame(frame);
+      isCounting = false;
       if (content!.classList.contains("is-complete")) return;
       progress!.style.strokeDashoffset = `${circumference}`;
       showStep(-1);
@@ -247,11 +252,13 @@ const mosaic = [
 
     function complete() {
       cancelAnimationFrame(frame);
-      // Enter/Space fire both `click` and `keyup`; finish only once.
+      isCounting = false;
       if (content!.classList.contains("is-complete")) return;
       content!.classList.add("is-complete");
       revealResult();
-      // The hold widget just became hidden, so keyboard focus would be lost.
+      // Hovering is not a request to move focus; it may be in use elsewhere.
+      if (startedByHover && document.activeElement !== button) return;
+      // The counter just became hidden, so keyboard focus would be lost.
       // Moving it to the result text makes screen readers announce it
       // (WCAG 4.1.3); the booking link is the next Tab stop.
       resultText?.focus({ preventScroll: true });
@@ -260,10 +267,10 @@ const mosaic = [
     function tick(timestamp: number) {
       if (!startTime) startTime = timestamp;
       const elapsed = (timestamp - startTime) / 1000;
-      const ratio = Math.min(elapsed / holdSeconds, 1);
+      const ratio = Math.min(elapsed / countSeconds, 1);
       progress!.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
       showStep(Math.min(steps.length - 1, Math.floor(ratio * steps.length)));
-      // Green glow builds from faint to fully bright as the hold progresses
+      // Green glow builds from faint to fully bright as the count progresses
       // — an extra "charging up" cue behind the ring alongside its fill.
       if (glow) glow.style.opacity = String(ratio);
       if (ratio < 1) {
@@ -273,30 +280,27 @@ const mosaic = [
       }
     }
 
-    function startHold() {
-      if (prefersReducedMotion) return;
-      // A second pointerdown (multi-touch) must not start a second loop.
-      cancelAnimationFrame(frame);
+    function startCount(byHover: boolean) {
+      if (isCounting || content!.classList.contains("is-complete")) return;
+      isCounting = true;
+      startedByHover = byHover;
       startTime = 0;
       frame = requestAnimationFrame(tick);
     }
 
-    // Reduced-motion fallback: a plain click completes it immediately
-    // instead of requiring a hold (see also startHold()'s own early-return).
-    button.addEventListener("click", () => {
-      if (prefersReducedMotion) complete();
+    // Touch also fires enter/leave around every tap, so those are ignored here:
+    // a finger starts the count through `click` and may lift right away.
+    button.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch" && !prefersReducedMotion) startCount(true);
+    });
+    button.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "touch") reset();
     });
 
-    button.addEventListener("pointerdown", startHold);
-    button.addEventListener("pointerup", reset);
-    button.addEventListener("pointerleave", reset);
-    // A touch drifting enough to read as a scroll (or the OS taking over the
-    // gesture some other way) ends the pointer sequence with `pointercancel`
-    // instead of `pointerup` — without this the ring/number could be left
-    // stuck mid-fill with nothing left listening to reset them.
-    button.addEventListener("pointercancel", reset);
-    button.addEventListener("keyup", (event) => {
-      if (event.key === "Enter" || event.key === " ") complete();
+    // Tap, Enter and Space. Reduced motion skips the count.
+    button.addEventListener("click", () => {
+      if (prefersReducedMotion) complete();
+      else startCount(false);
     });
   }
 </script>
@@ -501,7 +505,7 @@ const mosaic = [
       transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* Drop the finished hold widget from the tab order/AT only after its fade-out. */
+    /* Drop the finished counter from the tab order/AT only after its fade-out. */
     .countdown-cta__hold {
       transition:
         opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
@@ -521,13 +525,8 @@ const mosaic = [
     border-radius: 50%;
     background: var(--color-grey-100);
     border: 1px solid var(--color-grey-20p);
-    /* Without these, a touch-and-hold here can get read as the start of a
-       page scroll or a text-selection gesture — either cancels the pointer
-       sequence (see the script's `pointercancel` handler) before the hold
-       completes. `-webkit-touch-callout` also blocks iOS's own long-press
-       callout, on top of the button (not link) markup fix above. */
-    touch-action: none;
-    -webkit-touch-callout: none;
+    /* A tap starts the count; swiping over the circle still scrolls the page. */
+    touch-action: manipulation;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
@@ -539,7 +538,7 @@ const mosaic = [
 
   /* Sibling of the button, painted before it, so the button's own opaque
      background covers the middle and the glow only reads as a halo bleeding
-     out past the circle's edge, brightening with hold progress via the
+     out past the circle's edge, brightening with count progress via the
      opacity the script above drives per frame. */
   .countdown-cta__glow {
     position: absolute;
