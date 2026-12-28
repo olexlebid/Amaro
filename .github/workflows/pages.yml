@@ -22,7 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_URL: https://olexlebid.github.io
-      BASE_PATH: /Amaro
+      # Pages paths are case-sensitive and follow the repo name, so derive the base from it.
+      BASE_PATH: /${{ github.event.repository.name }}
       PUBLIC_PREVIEW: "true"
     steps:
       - uses: actions/checkout@v5
